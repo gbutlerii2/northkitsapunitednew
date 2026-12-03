@@ -36,6 +36,10 @@ Fixes go into `main` first and are checked on Netlify. Never commit straight to 
 
 The old site's repo, `nku-rotaryknk/nku-web`, and its Cloudflare Pages project are no longer used once the domain moves. Nothing is pushed to that repo.
 
+### Later, optional: testing on Cloudflare instead of Netlify
+
+Cloudflare *Previews* give every non-`live` branch (including `main`) its own test address on the same Worker. Before turning on Preview builds, add a `previews` block to `wrangler.jsonc` that binds `NKU_DATA` to a separate bucket (for example `nku-site-data-test`), and give Previews their own secrets. Without that, a Preview uses the production bucket, and admin edits on the test address would change the live site. Netlify stays the test site until this is done.
+
 ## Setting up production on Cloudflare (at go-live)
 
 The full step-by-step list, including copying the content and moving the domain, is in `docs/GO-LIVE.md`. Summary, all in nku@rotaryknk.org's Cloudflare account:
