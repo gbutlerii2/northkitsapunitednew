@@ -36,7 +36,7 @@ const hp = '<label class="hp" aria-hidden="true">Leave this empty<input type="te
           <label class="field">Email *<input class="input" type="email" name="email" autocomplete="email" required></label>
           <label class="field">Phone<input class="input" type="tel" name="phone" autocomplete="tel"></label>
         </div>
-        <label class="field">Mailing address<input class="input" type="text" name="address" autocomplete="street-address"></label>
+        <fieldset class="fieldset addr"><legend class="legend">Mailing address</legend><label class="field">Street address<input class="input" type="text" name="street" autocomplete="address-line1"></label><div class="addr-row"><label class="field">City<input class="input" type="text" name="city" autocomplete="address-level2"></label><label class="field">State<input class="input" type="text" name="state" autocomplete="address-level1" maxlength="20"></label><label class="field">ZIP<input class="input" type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div></fieldset>
         <div class="row">
           <label class="field">Amount ($) *<input class="input" type="text" name="amount" placeholder="$" required></label>
           <label class="field">How often<select class="input" name="frequency"><option>One-time</option><option>Monthly</option><option>Quarterly</option></select></label>
@@ -76,7 +76,7 @@ const hp = '<label class="hp" aria-hidden="true">Leave this empty<input type="te
             <label class="field">Phone<input class="input" type="tel" name="phone" autocomplete="tel"></label>
             <label class="field">Email *<input class="input" type="email" name="email" autocomplete="email" required></label>
           </div>
-          <label class="field">Address<input class="input" type="text" name="address" autocomplete="street-address"></label>
+          <fieldset class="fieldset addr"><legend class="legend">Address</legend><label class="field">Street address<input class="input" type="text" name="street" autocomplete="address-line1"></label><div class="addr-row"><label class="field">City<input class="input" type="text" name="city" autocomplete="address-level2"></label><label class="field">State<input class="input" type="text" name="state" autocomplete="address-level1" maxlength="20"></label><label class="field">ZIP<input class="input" type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div></fieldset>
           <label class="field">Notes<textarea class="textarea" name="whyIGave" rows="4"></textarea></label>
           <p class="privacy"><strong>Your privacy.</strong> We use the information you share only to record your gift, send your receipt and thank you.</p>
           <div class="btn-row-left"><button class="btn" type="submit">Send</button></div>
@@ -130,7 +130,7 @@ const hp = '<label class="hp" aria-hidden="true">Leave this empty<input type="te
           <label class="field">Email *<input class="input" type="email" name="email" autocomplete="email" required></label>
           <label class="field">Phone<input class="input" type="tel" name="phone" autocomplete="tel"></label>
         </div>
-        <label class="field">Mailing address<input class="input" type="text" name="address" autocomplete="street-address"></label>
+        <fieldset class="fieldset addr"><legend class="legend">Mailing address</legend><label class="field">Street address<input class="input" type="text" name="street" autocomplete="address-line1"></label><div class="addr-row"><label class="field">City<input class="input" type="text" name="city" autocomplete="address-level2"></label><label class="field">State<input class="input" type="text" name="state" autocomplete="address-level1" maxlength="20"></label><label class="field">ZIP<input class="input" type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div></fieldset>
         <fieldset class="fieldset">
           <legend class="legend">How do you plan to pay? (check any)</legend>
           <label class="check" data-zeffy-only><input class="check-input" type="checkbox" name="payment" value="Card or bank transfer (EFT) through Zeffy, monthly or quarterly"> Card or bank transfer (EFT) through Zeffy, monthly or quarterly</label>
@@ -166,7 +166,7 @@ const hp = '<label class="hp" aria-hidden="true">Leave this empty<input type="te
           <label class="field">Email *<input class="input" type="email" name="email" autocomplete="email" required></label>
           <label class="field">Phone<input class="input" type="tel" name="phone" autocomplete="tel"></label>
         </div>
-        <label class="field">Address<input class="input" type="text" name="address" autocomplete="street-address"></label>
+        <fieldset class="fieldset addr"><legend class="legend">Address</legend><label class="field">Street address<input class="input" type="text" name="street" autocomplete="address-line1"></label><div class="addr-row"><label class="field">City<input class="input" type="text" name="city" autocomplete="address-level2"></label><label class="field">State<input class="input" type="text" name="state" autocomplete="address-level1" maxlength="20"></label><label class="field">ZIP<input class="input" type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div></fieldset>
         <label class="field">How would you like to donate? *<textarea class="textarea" name="message" rows="4" required></textarea></label>
         <div class="btn-row-left"><button class="btn" type="submit">Send</button></div>
         <p class="status" role="status" aria-live="polite"></p>
