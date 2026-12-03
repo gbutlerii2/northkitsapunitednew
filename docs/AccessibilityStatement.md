@@ -1,6 +1,6 @@
 ## Accessibility Statement
 
-**Effective Date:** March 19, 2026
+**Effective Date:** December 3, 2026
 
 The **Rotary Club of Kingston North Kitsap**, operating this website publicly as **North Kitsap United**, is committed to improving the accessibility of this website for all visitors.
 
@@ -21,12 +21,12 @@ We are committed to ongoing efforts to improve accessibility, which may include:
 - Considering accessibility when adding new content, documents, forms, and embedded media
 
 ### Third-party content
-Some parts of this website may rely on third-party tools or content, such as embedded videos, downloadable PDFs, maps, or form providers. While we may not control all third-party accessibility features, we will make reasonable efforts to choose and use tools in a way that supports accessibility.
+Some parts of this website may rely on third-party tools or content, such as embedded videos, downloadable PDFs, maps, or our online donation provider, Zeffy. While we may not control all third-party accessibility features, we will make reasonable efforts to choose and use tools in a way that supports accessibility.
 
 ### Feedback and assistance
 If you experience difficulty accessing any part of this website, notice an accessibility barrier, or need information in an alternate format, please contact us:
 
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org
 
 When reaching out, it may help to include:
 - The webpage or feature you were trying to use

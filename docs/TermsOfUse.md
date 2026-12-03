@@ -1,6 +1,6 @@
 ## Terms of Use
 
-**Effective Date:** March 19, 2026
+**Effective Date:** December 3, 2026
 
 These Terms of Use ("Terms") govern your use of the North Kitsap United website. This website is operated by the **Rotary Club of Kingston North Kitsap** under the public project name **North Kitsap United**.
 
@@ -34,7 +34,7 @@ This website may include:
 - Links to third-party websites
 - Embedded videos or third-party media
 - Downloadable documents
-- Third-party form or analytics tools
+- Third-party payment tools, such as Zeffy for online donations, and analytics tools
 
 These are provided for convenience and community information. We do not control all third-party content, services, or websites and are not responsible for their availability, policies, or practices.
 
@@ -64,4 +64,4 @@ If you have questions about these Terms, please contact:
 
 **Rotary Club of Kingston North Kitsap**  
 Operating publicly as **North Kitsap United**  
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org
