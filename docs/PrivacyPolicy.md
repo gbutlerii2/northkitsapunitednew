@@ -1,6 +1,6 @@
 ## Privacy Policy
 
-**Effective Date:** March 19, 2026
+**Effective Date:** December 3, 2026
 
 North Kitsap United is a community project website operated by the **Rotary Club of Kingston North Kitsap** ("Rotary," "we," "us," or "our"). "North Kitsap United" is the public-facing name of this collaborative community project.
 
@@ -18,7 +18,10 @@ We collect limited information in the following ways:
 You may choose to provide information such as:
 - Your name
 - Your email address
+- Your phone number and mailing address
 - Your message or inquiry
+- Donation and pledge details, such as the amount, how often you plan to give, how you plan to pay, recognition or tribute wording, and whether you want to stay anonymous
+- In-kind donation or volunteer offers, such as the goods, services or skills you are offering
 - Newsletter subscription preferences
 - Unsubscribe requests or related communication preferences
 - Any other information you voluntarily include in a form submission
@@ -34,16 +37,18 @@ This information may be collected through analytics tools, cookies, or similar t
 
 ### 3. How we collect information
 We collect information through:
-- Website contact forms
+- The website’s own forms: Contact, Get Involved (volunteer and updates signup), and Donate (online donation, pledge, gift notice, donation question and in-kind donation)
 - Newsletter signup or unsubscribe forms
-- Embedded or linked Google Forms
 - Website analytics tools
-- Embedded services such as YouTube
+- Online payments made through Zeffy, our donation payment provider
+- Embedded services such as YouTube or Google Drive videos
 - Standard website technologies such as cookies or similar tools, if enabled
 
 ### 4. How we use information
 We use information collected through the website to:
 - Respond to questions, comments, and other inquiries
+- Record donations, pledges and in-kind gifts, follow up with donors about payment, and send acknowledgments and receipts
+- Recognize donors as they ask, or keep their gift anonymous
 - Maintain and manage the newsletter or update list
 - Process unsubscribe requests and communication preferences
 - Improve website content, usability, and performance
@@ -54,7 +59,11 @@ We use information collected through the website to:
 ### 5. Third-party services
 Some information submitted through this website may be processed or stored using third-party service providers.
 
-For example, website forms, contact records, and communications may be handled through **Google services**, including Google Forms, Google Sheets, and Gmail. Embedded videos may be provided through **YouTube**. Website analytics may also be provided through third-party analytics tools.
+When you send a form on this website, it is saved in the website’s own secure storage and emailed to the project mailbox, **nku@rotaryknk.org**, which is a **Gmail** (Google) account. Form details may also be kept in the project’s donor records.
+
+Online donations are processed by **Zeffy** (zeffy.com). When you choose to give online, you are sent to Zeffy to enter your payment details. We do not see or store your full card or bank account numbers; Zeffy handles them under its own privacy policy.
+
+This website is hosted by **Netlify** and **Cloudflare**. Embedded videos may be provided through **YouTube** or **Google Drive**. Website analytics may also be provided through third-party analytics tools.
 
 Those third parties may process information according to their own terms, privacy policies, and technical practices.
 
@@ -64,12 +73,12 @@ This website is intended for general community information and engagement.
 Please do **not** submit highly sensitive personal information through website forms, including:
 - Social Security numbers
 - Driver’s license or passport numbers
-- Bank account or payment card information
+- Bank account or payment card information (online payments are entered on Zeffy, not on this website’s forms)
 - Medical or health information
 - Insurance information
 - Other confidential personal records
 
-If you need to contact us about a matter that may involve sensitive information, please use caution and contact us first at **kingstonsportscomplex@gmail.com**.
+If you need to contact us about a matter that may involve sensitive information, please use caution and contact us first at **nku@rotaryknk.org**.
 
 ### 7. Cookies and analytics
 This website may use cookies, analytics tools, or similar technologies to understand website traffic, improve performance, and support embedded features.
@@ -104,7 +113,7 @@ You may:
 
 To make a privacy-related request, please contact:
 
-**kingstonsportscomplex@gmail.com**
+**nku@rotaryknk.org**
 
 ### 11. Children’s privacy
 This website is intended for a general audience and is not designed to collect personal information from children.
@@ -122,4 +131,4 @@ If you have questions about this Privacy Policy or website data practices, pleas
 
 **Rotary Club of Kingston North Kitsap**  
 Operating publicly as **North Kitsap United**  
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org
