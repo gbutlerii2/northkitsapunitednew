@@ -14,7 +14,7 @@ Requires Node.js >= 22.12.0. No test framework is configured.
 
 ## Architecture
 
-This is an informational website for the North Kitsap United community project, built with **Astro** and **Tailwind CSS 4**, tested on **Netlify** (project `northkitsapunitednew`, deploys from `main`) and published on **Cloudflare Workers** (Worker `nku-web`, deploys from the `live` branch of this same repo). To publish, merge `main` into `live` with a PR. See `docs/HOSTING.md`.
+This is an informational website for the North Kitsap United community project, built with **Astro** and **Tailwind CSS 4**, hosted on **Cloudflare Workers** (Worker `nku-web`): merges to `main` update the stage site (a Cloudflare Preview with its own R2 bucket), and a PR from `main` to `live` publishes to production. Netlify (project `northkitsapunitednew`) is the old test site, kept only until go-live. See `docs/HOSTING.md`.
 
 **The pages are generated from the "NKU Website" Design canvas** (claude.ai artifact UQenrFEvnNf9sGLw3BHRJX). Each page in `src/pages/` (except the three legal pages) holds its markup in a `html` string built from that design; the classes it uses are defined in `src/styles/site.css`. Edit the design and regenerate rather than hand-editing a page, or the two will drift apart.
 

@@ -5,9 +5,15 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "nku-web",
   "compatibility_date": "2026-11-16",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "main": "@astrojs/cloudflare/entrypoints/server",
   // Page edits, News posts, uploaded images, users and settings.
   "r2_buckets": [{ "binding": "NKU_DATA", "bucket_name": "nku-site-data" }],
+  // Stage site: Cloudflare Previews (every branch except "live", so main too) use
+  // their own bucket, so testing never touches the live site's content.
+  // Preview secrets are set separately in the dashboard (Previews settings).
+  "previews": {
+    "r2_buckets": [{ "binding": "NKU_DATA", "bucket_name": "nku-site-data-stage" }]
+  },
   "observability": { "enabled": true }
 }
