@@ -2,6 +2,7 @@
 // Home page's campaign figures from the Tracker, and filters the FAQ.
 (function () {
   "use strict";
+  document.documentElement.classList.add("js");
   var API = (document.documentElement.getAttribute("data-tracker-api") || "https://nku-tracker.com").replace(/\/$/, "");
   // Set in Admin > Forms. When "0", forms go only to this website (email + log), not the Tracker.
   var SEND_TRACKER = document.documentElement.getAttribute("data-send-tracker") !== "0";
@@ -84,12 +85,60 @@
     if (el && el.getAttribute && el.getAttribute("aria-invalid") === "true" && String(el.value || "").trim()) el.setAttribute("aria-invalid", "false");
   });
 
-  function say(form, text, isError) {
+  function say(form, text, isError, scroll) {
     var s = form.querySelector(".status");
     if (!s) return;
     s.textContent = text;
     s.classList.toggle("is-error", !!isError);
-    if (isError && s.scrollIntoView) s.scrollIntoView({ block: "nearest" });
+    if ((isError || scroll) && s.scrollIntoView) s.scrollIntoView({ block: "nearest" });
+  }
+
+  // After a form is sent, hide its fields so the thank-you can't be missed
+  // (in a popup it used to appear below the fold). "Send another" brings them back.
+  function showSent(form, text) {
+    form.classList.add("is-sent");
+    if (!form.querySelector(".sent-again")) {
+      var again = document.createElement("button");
+      again.type = "button";
+      again.className = "sent-again";
+      again.textContent = "Send another";
+      again.addEventListener("click", function () { resetSent(form); var f = form.querySelector(".input"); if (f) f.focus(); });
+      form.appendChild(again);
+    }
+    say(form, text, false, true);
+  }
+  function resetSent(form) {
+    if (!form.classList.contains("is-sent")) return;
+    form.classList.remove("is-sent");
+    say(form, "");
+  }
+  // Closing a popup (Donate page) gets its form ready for the next visitor.
+  document.addEventListener("close", function (ev) {
+    var d = ev.target;
+    if (d && d.querySelectorAll) d.querySelectorAll("form.is-sent").forEach(resetSent);
+  }, true);
+
+  // Pressing Enter in a one-line field used to send the form half filled in, then
+  // clear it, with the thank-you out of sight. Now Enter moves to the next field.
+  document.addEventListener("keydown", function (ev) {
+    var el = ev.target;
+    if (ev.key !== "Enter" || ev.isComposing || !el || !el.form || !el.form.hasAttribute("data-nku-form")) return;
+    if (el.tagName !== "INPUT" || /^(submit|button|checkbox|radio)$/.test(el.type)) return;
+    ev.preventDefault();
+    var fields = Array.prototype.filter.call(el.form.elements, function (f) {
+      return !f.disabled && f.type !== "hidden" && !f.closest(".hp") && f.offsetParent !== null;
+    });
+    var next = fields[fields.indexOf(el) + 1];
+    if (next) next.focus();
+  });
+
+  // Street, city, state and ZIP are separate fields; the Tracker expects one "address".
+  function withAddress(data) {
+    if (data.street !== undefined || data.city !== undefined) {
+      var line2 = [data.city, [data.state, data.zip].filter(Boolean).join(" ")].filter(function (x) { return String(x || "").trim(); }).join(", ");
+      data.address = [data.street, line2].filter(function (x) { return String(x || "").trim(); }).join(", ");
+    }
+    return data;
   }
 
   // The question or label a field belongs to, for the notification email.
@@ -143,28 +192,32 @@
     var buttons = form.querySelectorAll("button[type=submit]");
     Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
     say(form, "Sending…");
-    var request;
     // Give up after 30 seconds rather than leave "Sending…" up forever.
     var ctl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 30000) : null;
+    var url, body;
     if (SEND_TRACKER) {
       notifyByEmail(kind, form, submitter);
-      request = fetch(API + "/api/submit/" + encodeURIComponent(kind), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(collect(form, submitter)),
-        signal: ctl ? ctl.signal : undefined,
-      });
+      url = API + "/api/submit/" + encodeURIComponent(kind);
+      body = JSON.stringify(withAddress(collect(form, submitter)));
     } else {
-      request = fetch("/api/forms/" + encodeURIComponent(kind), {
+      url = "/api/forms/" + encodeURIComponent(kind);
+      body = JSON.stringify(siteData(form, submitter));
+    }
+    function attempt() {
+      return fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(siteData(form, submitter)),
+        body: body,
         signal: ctl ? ctl.signal : undefined,
-      });
+      }).then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j.status = r.status; return j; }); });
     }
-    request
-      .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j.status = r.status; return j; }); })
+    // A hiccup on the server (5xx, nothing saved) or a dropped connection gets one
+    // automatic retry before the visitor sees an error.
+    function pause(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+    attempt()
+      .then(function (j) { return j.ok || j.status < 500 ? j : pause(1500).then(attempt); },
+            function (e) { if (e && e.name === "AbortError") throw e; return pause(1500).then(attempt); })
       .then(function (j) {
         if (!j.ok) {
           if (window.console) console.warn("[nku] form " + kind + " was not sent (HTTP " + j.status + ")", j);
@@ -173,7 +226,7 @@
             : "Sorry, that didn't send (error " + j.status + "). Please try again in a moment, or email nku@rotaryknk.org."));
         }
         var zeffyOff = kind === "zeffy" && ZEFFY_OFF;
-        say(form, zeffyOff ? ZEFFY_OFF_MSG : (j.message || "Thank you. Your message has been sent to the North Kitsap United team, and we’ll get back to you soon."));
+        var thanks = zeffyOff ? ZEFFY_OFF_MSG : (j.message || "Thank you. Your message has been sent to the North Kitsap United team, and we’ll get back to you soon.");
         var redirect = zeffyOff ? null : j.redirect;
         if (kind === "zeffy" && !zeffyOff) {
           // Zeffy links set in Admin > Forms & emails take priority.
@@ -184,6 +237,7 @@
           if (mine) redirect = mine;
         }
         form.reset();
+        showSent(form, thanks);
         if (redirect) setTimeout(function () { location.href = redirect; }, 900);
       })
       .catch(function (e) {
@@ -197,6 +251,54 @@
         Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
       });
   });
+
+  // ------------------------------------------------------ menu drop-downs ---
+  // About ▾ and Partners ▾ open on a tap or click (phones can't hover), close on a
+  // second tap, a tap elsewhere or Escape, and are kept inside the screen's edges.
+  function fitSub(item) {
+    var sub = item.querySelector(".nav-sub");
+    if (!sub) return;
+    sub.style.left = ""; sub.style.right = "";
+    var r = sub.getBoundingClientRect();
+    var room = document.documentElement.clientWidth - 8;
+    if (r.width && r.right > room) sub.style.left = -Math.min(r.right - room, Math.max(0, r.left - 8)) + "px";
+  }
+  function closeMenus(except) {
+    document.querySelectorAll(".nav-item.is-open").forEach(function (it) {
+      if (it === except) return;
+      it.classList.remove("is-open");
+      var a = it.querySelector(".nav-link"); if (a) a.setAttribute("aria-expanded", "false");
+    });
+  }
+  document.querySelectorAll(".nav-item").forEach(function (item) {
+    var link = item.querySelector(".nav-link");
+    if (!link || !item.querySelector(".nav-sub")) return;
+    link.setAttribute("aria-haspopup", "true");
+    link.setAttribute("aria-expanded", "false");
+    link.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var open = !item.classList.contains("is-open");
+      closeMenus(item);
+      item.classList.toggle("is-open", open);
+      link.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) fitSub(item);
+    });
+    item.addEventListener("mouseenter", function () { fitSub(item); });
+    item.addEventListener("focusout", function (ev) {
+      if (!ev.relatedTarget || !item.contains(ev.relatedTarget)) { if (ev.relatedTarget) closeMenus(); }
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest || !ev.target.closest(".nav-item")) closeMenus();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    var open = document.querySelector(".nav-item.is-open");
+    if (!open) return;
+    closeMenus();
+    var a = open.querySelector(".nav-link"); if (a) a.focus();
+  });
+  window.addEventListener("resize", function () { var o = document.querySelector(".nav-item.is-open"); if (o) fitSub(o); });
 
   // ------------------------------------------------- campaign (Home page) ---
   function money(v) {

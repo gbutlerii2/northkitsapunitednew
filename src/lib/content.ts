@@ -521,8 +521,13 @@ export async function saveSubmission(sub: Omit<Submission, 'id' | 'at'>): Promis
   const id = `${Date.now().toString().padStart(15, '0')}-${crypto.randomUUID().slice(0, 6)}`;
   const rec: Submission = { id, at, ...sub };
   await s.setJSON(`submission:${id}`, rec);
-  const keys = (await s.list('submission:')).sort();
-  for (const old of keys.slice(0, Math.max(0, keys.length - MAX_SUBMISSIONS))) await s.delete(old);
+  // Trimming the log is housekeeping: never let it fail the visitor's form.
+  try {
+    const keys = (await s.list('submission:')).sort();
+    for (const old of keys.slice(0, Math.max(0, keys.length - MAX_SUBMISSIONS))) await s.delete(old);
+  } catch (err) {
+    console.warn('[nku] could not trim the form log', err);
+  }
   return rec;
 }
 
