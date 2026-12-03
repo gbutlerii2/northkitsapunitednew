@@ -27,7 +27,7 @@ The import `nku:platform` is pointed at `src/lib/platform/netlify.ts` or `src/li
 
 ## Setting up production on Cloudflare (at go-live)
 
-Do this in the Cloudflare account that owns northkitsapunited.com (Nku@rotaryknk.org's account).
+Do this in the Cloudflare account that owns northkitsapunited.com (nku@rotaryknk.org's account).
 
 1. **R2 bucket:** R2 → Create bucket → name `nku-site-data`.
 2. **Worker from GitHub:** Workers & Pages → Create → Import a repository → `nku-rotaryknk/nku-web`.

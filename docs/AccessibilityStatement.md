@@ -26,7 +26,7 @@ Some parts of this website may rely on third-party tools or content, such as emb
 ### Feedback and assistance
 If you experience difficulty accessing any part of this website, notice an accessibility barrier, or need information in an alternate format, please contact us:
 
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org
 
 When reaching out, it may help to include:
 - The webpage or feature you were trying to use

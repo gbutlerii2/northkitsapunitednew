@@ -64,4 +64,4 @@ If you have questions about these Terms, please contact:
 
 **Rotary Club of Kingston North Kitsap**  
 Operating publicly as **North Kitsap United**  
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org

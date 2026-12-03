@@ -69,7 +69,7 @@ Please do **not** submit highly sensitive personal information through website f
 - Insurance information
 - Other confidential personal records
 
-If you need to contact us about a matter that may involve sensitive information, please use caution and contact us first at **kingstonsportscomplex@gmail.com**.
+If you need to contact us about a matter that may involve sensitive information, please use caution and contact us first at **nku@rotaryknk.org**.
 
 ### 7. Cookies and analytics
 This website may use cookies, analytics tools, or similar technologies to understand website traffic, improve performance, and support embedded features.
@@ -104,7 +104,7 @@ You may:
 
 To make a privacy-related request, please contact:
 
-**kingstonsportscomplex@gmail.com**
+**nku@rotaryknk.org**
 
 ### 11. Children’s privacy
 This website is intended for a general audience and is not designed to collect personal information from children.
@@ -122,4 +122,4 @@ If you have questions about this Privacy Policy or website data practices, pleas
 
 **Rotary Club of Kingston North Kitsap**  
 Operating publicly as **North Kitsap United**  
-**Email:** kingstonsportscomplex@gmail.com
+**Email:** nku@rotaryknk.org
