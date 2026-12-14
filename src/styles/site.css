@@ -197,3 +197,13 @@ a.footer-link:hover{color:#ffffff;text-decoration:underline}
 .campaign-strip{gap:12px;padding-top:20px;padding-bottom:20px}
 .campaign-strip-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .campaign-strip .note{margin:0}
+/* History: The NKU Story (jump links, section spacing, quotes) */
+.story-jump{display:flex;flex-wrap:wrap;gap:10px}
+.story-jump .btn{min-height:42px;padding:0 18px;font-size:15px}
+.story .prose .h3{margin-top:26px;color:#2d5016;font-weight:800}
+.story .prose .h3:first-child{margin-top:0}
+.story .prose .h4{color:#2d5016;font-weight:800;margin-top:10px}
+.story .eyebrow{margin:0 0 -10px}
+.story-quote{margin:4px 0;padding:6px 0 6px 22px;border-left:4px solid #b8922e;font-style:italic}
+.story-top-link{align-self:flex-start;margin-top:8px;font-size:15px;font-weight:700;color:#2d5016}
+.story[id]{scroll-margin-top:16px}
