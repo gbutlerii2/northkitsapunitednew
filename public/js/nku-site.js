@@ -293,6 +293,24 @@
     document.body.classList.add("modal-open");
   }
 
+  // Admin > Forms & emails "Zeffy form only": Donate Now opens the Zeffy form
+  // straight away instead of NKU's details form.
+  if (!ZEFFY_OFF && document.documentElement.getAttribute("data-zeffy-flow") === "direct") {
+    var directUrl = document.documentElement.getAttribute("data-zeffy-card") || document.documentElement.getAttribute("data-zeffy-eft");
+    if (directUrl) {
+      document.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest && ev.target.closest('[data-open="zeffy"]');
+        if (!b) return;
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        goToZeffy(directUrl);
+      }, true);
+      if (/^#(zeffy|one-time)$/.test(location.hash)) {
+        var openNow = function () { document.querySelectorAll("dialog.modal[open]").forEach(function (x) { x.close(); }); goToZeffy(directUrl); };
+        if (document.readyState === "complete") openNow(); else window.addEventListener("load", openNow);
+      }
+    }
+  }
+
   // ------------------------------------------------------ menu drop-downs ---
   // About ▾ and Partners ▾ open on a tap or click (phones can't hover), close on a
   // second tap, a tap elsewhere or Escape, and are kept inside the screen's edges.
