@@ -236,9 +236,10 @@
           var mine = via === "eft" ? (eft || card) : (card || eft);
           if (mine) redirect = mine;
         }
+        var prefill = kind === "zeffy" ? zeffyPrefill(collect(form, submitter)) : null;
         form.reset();
         showSent(form, thanks);
-        if (redirect) setTimeout(function () { goToZeffy(redirect, form); }, 900);
+        if (redirect) setTimeout(function () { goToZeffy(redirect, form, prefill); }, 900);
       })
       .catch(function (e) {
         var msg = e && e.name === "AbortError" ? "Sorry, that is taking too long. Please try again in a moment, or email nku@rotaryknk.org."
@@ -261,7 +262,23 @@
     try { var u = new URL(url, location.href); return /(^|\.)zeffy\.com$/.test(u.hostname) && /^\/embed\//.test(u.pathname); }
     catch (e) { return false; }
   }
-  function goToZeffy(url, form) {
+  // Zeffy's form fills in amount, first name, last name and email from its link,
+  // so the donor doesn't type them twice. (How often isn't supported by Zeffy.)
+  function zeffyPrefill(d) {
+    var out = {};
+    var amt = String(d.amount || "").replace(/[$,\s]/g, "");
+    if (/^\d+(\.\d{1,2})?$/.test(amt) && Number(amt) > 0) out.amount = amt;
+    var parts = String(d.name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length) { out.firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0]; if (parts.length > 1) out.lastName = parts[parts.length - 1]; }
+    if (d.email) out.email = String(d.email).trim();
+    return out;
+  }
+  function goToZeffy(url, form, prefill) {
+    if (prefill && /(^|\.)zeffy\.com$/i.test((function () { try { return new URL(url, location.href).hostname; } catch (e) { return ""; } })())) {
+      var withData = new URL(url, location.href);
+      Object.keys(prefill).forEach(function (k) { withData.searchParams.set(k, prefill[k]); });
+      url = withData.toString();
+    }
     if (!isZeffyEmbed(url) || typeof HTMLDialogElement !== "function") { location.href = url; return; }
     var from = form && form.closest("dialog");
     if (from && from.open) from.close();
