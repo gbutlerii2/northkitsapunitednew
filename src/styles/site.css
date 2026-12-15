@@ -210,8 +210,12 @@ a.footer-link:hover{color:#ffffff;text-decoration:underline}
 
 /* Zeffy payment popup (Donate Now), opened by public/js/nku-site.js */
 .zeffy-pay{position:fixed;inset:5% 10%;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:6px;background:#fff;overflow:hidden}
+.zeffy-pay[open]{display:flex;flex-direction:column}
+.zeffy-pay-bar{display:flex;justify-content:flex-end;padding:6px 8px;background:#2d5016;flex:none}
+.zeffy-pay-close{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+.zeffy-pay-close:hover,.zeffy-pay-close:focus-visible{background:#fff;color:#2d5016}
 .zeffy-pay::backdrop{background:rgba(0,0,0,.5)}
-.zeffy-pay iframe{display:block;width:100%;height:100%;border:0}
+.zeffy-pay iframe{display:block;width:100%;flex:1;min-height:0;border:0}
 @media (max-width:768px){.zeffy-pay{inset:0;border-radius:0}}
 /* One-line textarea that grows as the donor types (Donate Now "Why I gave"); still drag-resizable. */
 .textarea.textarea-1line{min-height:48px;height:auto;overflow-y:hidden}
