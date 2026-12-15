@@ -396,6 +396,11 @@ export interface FormEmailSettings {
   zeffyEftUrl: string;
   /** Donate Now uses Zeffy. When off, the popup has a Send button and NKU contacts the donor about payment. */
   zeffyEnabled: boolean;
+  /** How Donate Now works with Zeffy on: 'form' = NKU's details form first, then the Zeffy form opens;
+   *  'direct' = the Donate Now button opens the Zeffy form straight away. */
+  zeffyFlow: 'form' | 'direct';
+  /** True on Netlify deploy previews, where Zeffy is always on (not saved). */
+  zeffyForcedOn?: boolean;
   updatedAt?: string;
   updatedBy?: string;
 }
@@ -412,15 +417,24 @@ export function parseEmailList(s: string): { valid: string[]; invalid: string[] 
   return { valid, invalid: parts.filter((p) => !EMAIL_RE.test(p)) };
 }
 
+/** NKU's Zeffy donation form (Gerry, 2026-12-15). Used when no link is set in Admin > Forms & emails.
+ *  An /embed/ link opens as a popup on the Donate page; any other Zeffy link opens as its own page. */
+export const DEFAULT_ZEFFY_URL = 'https://www.zeffy.com/embed/donation-form/nku?modal=true';
+
+declare const __NKU_PREVIEW__: boolean;
+const IS_PREVIEW = typeof __NKU_PREVIEW__ === 'boolean' && __NKU_PREVIEW__;
+
 export async function getFormEmailSettings(): Promise<FormEmailSettings> {
   const saved = await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY);
   return {
     defaultTo: saved?.defaultTo ?? '',
     perForm: saved?.perForm ?? {},
     sendToTracker: saved?.sendToTracker ?? true,
-    zeffyCardUrl: saved?.zeffyCardUrl ?? '',
+    zeffyCardUrl: saved?.zeffyCardUrl || DEFAULT_ZEFFY_URL,
     zeffyEftUrl: saved?.zeffyEftUrl ?? '',
-    zeffyEnabled: saved?.zeffyEnabled ?? true,
+    zeffyEnabled: IS_PREVIEW || (saved?.zeffyEnabled ?? true),
+    zeffyFlow: saved?.zeffyFlow === 'direct' ? 'direct' : 'form',
+    zeffyForcedOn: IS_PREVIEW || undefined,
     updatedAt: saved?.updatedAt,
     updatedBy: saved?.updatedBy,
   };
@@ -441,10 +455,11 @@ const httpsUrl = (s: unknown) => {
 };
 
 export async function saveFormEmailSettings(
-  input: { defaultTo?: string; perForm?: Record<string, string>; sendToTracker?: boolean; zeffyCardUrl?: string; zeffyEftUrl?: string; zeffyEnabled?: boolean },
+  input: { defaultTo?: string; perForm?: Record<string, string>; sendToTracker?: boolean; zeffyCardUrl?: string; zeffyEftUrl?: string; zeffyEnabled?: boolean; zeffyFlow?: string },
   by: string,
 ): Promise<FormEmailSettings> {
   const before = await getFormEmailSettings();
+  const rawZeffy = (await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY))?.zeffyEnabled ?? true;
   const norm = (s: unknown) => parseEmailList(String(s || '')).valid.join('; ');
   const perForm: Record<string, string> = {};
   for (const kind of Object.keys(FORM_KINDS)) {
@@ -457,13 +472,15 @@ export async function saveFormEmailSettings(
     sendToTracker: typeof input.sendToTracker === 'boolean' ? input.sendToTracker : before.sendToTracker,
     zeffyCardUrl: input.zeffyCardUrl === undefined ? before.zeffyCardUrl : httpsUrl(input.zeffyCardUrl),
     zeffyEftUrl: input.zeffyEftUrl === undefined ? before.zeffyEftUrl : httpsUrl(input.zeffyEftUrl),
-    zeffyEnabled: typeof input.zeffyEnabled === 'boolean' ? input.zeffyEnabled : before.zeffyEnabled,
+    // On a preview Zeffy is forced on, so keep the saved switch as it was (it is shared with the live test site).
+    zeffyEnabled: IS_PREVIEW ? rawZeffy : typeof input.zeffyEnabled === 'boolean' ? input.zeffyEnabled : before.zeffyEnabled,
+    zeffyFlow: input.zeffyFlow === 'direct' || input.zeffyFlow === 'form' ? input.zeffyFlow : before.zeffyFlow,
     updatedAt: new Date().toISOString(),
     updatedBy: by,
   };
   await store('content').setJSON(FORM_SETTINGS_KEY, rec);
   // Pages carry the Tracker and Zeffy on/off switches, so refresh the cached copies.
-  if (rec.sendToTracker !== before.sendToTracker || rec.zeffyEnabled !== before.zeffyEnabled || rec.zeffyCardUrl !== before.zeffyCardUrl || rec.zeffyEftUrl !== before.zeffyEftUrl) await purgePages();
+  if (rec.sendToTracker !== before.sendToTracker || rec.zeffyEnabled !== before.zeffyEnabled || rec.zeffyFlow !== before.zeffyFlow || rec.zeffyCardUrl !== before.zeffyCardUrl || rec.zeffyEftUrl !== before.zeffyEftUrl) await purgePages();
   return rec;
 }
 
