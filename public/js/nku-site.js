@@ -298,12 +298,20 @@
       d.id = "zeffy-pay";
       d.className = "zeffy-pay";
       d.setAttribute("aria-label", "Donate through Zeffy");
-      // Zeffy draws its own close (X) button inside the form; Escape and a click outside also close it.
+      // Our own Close bar above the form: Zeffy's X isn't always shown (it depends on the step and screen size).
+      // Escape and a click outside also close it.
+      var bar = document.createElement("div");
+      bar.className = "zeffy-pay-bar";
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "zeffy-pay-close"; x.setAttribute("aria-label", "Close the donation form");
+      x.innerHTML = '<span>Close</span> <span aria-hidden="true">✕</span>';
+      x.addEventListener("click", function () { d.close(); });
+      bar.appendChild(x);
       var f = document.createElement("iframe");
       f.title = "Donation form powered and secured by Zeffy";
       f.setAttribute("allow", "payment");
       f.addEventListener("load", function () { try { f.contentWindow.postMessage({ id: ZEFFY_MSG_ID, open: true }, "*"); } catch (e) {} });
-      d.appendChild(f);
+      d.appendChild(bar); d.appendChild(f);
       d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
       d.addEventListener("close", function () { document.body.classList.remove("modal-open"); });
       document.body.appendChild(d);
