@@ -292,7 +292,15 @@ Type an address (yours is filled in) and click **Send test**. A sample *Pledge* 
 
 **Recent submissions**
 
-The bottom of the page lists the latest form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time, and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+The bottom of the page lists form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time (Pacific), and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+
+- **Newest 10:** when you open the page, only the 10 newest submissions show. Long lists scroll inside their own box.
+- **Filter by date:** fill in **From** and **To** and click **Show** to list every submission in that range. For one day, put the same date in both. Leave From empty for "everything up to" a date, or To empty for "everything since". The **Quick ranges** links fill in Today, Last 7 days, Last 30 days or This month for you.
+- **Filter by form:** pick a form (for example *Online Donation* or *Pledge*) in **Form**, on its own or with dates.
+- The line above the list says how many match. **Clear filter** goes back to the newest 10.
+- **Export to spreadsheet (CSV):** downloads a file that opens in Excel or Google Sheets, one row per submission, with the date, time, form, every field, the page it came from and who it was emailed to. With a filter on, it saves exactly what the filter shows; with no filter, it saves all kept submissions (up to 1,000), not only the 10 on screen.
+
+The picture below is from before the filter and export were added; the list itself looks the same.
 
 ![Recent submissions, one opened](/admin-assets/guide/recent.webp)
 

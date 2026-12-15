@@ -558,6 +558,60 @@ export async function listSubmissions(limit = 100): Promise<Submission[]> {
   return (await Promise.all(keys.map((k) => s.getJSON<Submission>(k)))).filter(Boolean) as Submission[];
 }
 
+/** A date (YYYY-MM-DD) in Pacific time, the time zone the admin panel shows. */
+export function pacificDate(iso: string | number | Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+
+export interface SubmissionFilter {
+  /** First day to include, YYYY-MM-DD (Pacific time). */
+  from?: string;
+  /** Last day to include, YYYY-MM-DD (Pacific time). */
+  to?: string;
+  /** Form kind, e.g. 'zeffy'. */
+  kind?: string;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Cleans a filter from query-string values. */
+export function submissionFilter(q: URLSearchParams): SubmissionFilter {
+  const from = q.get('from') || '';
+  const to = q.get('to') || '';
+  const kind = q.get('kind') || '';
+  return {
+    from: DAY_RE.test(from) ? from : undefined,
+    to: DAY_RE.test(to) ? to : undefined,
+    kind: kind && kind in FORM_KINDS ? kind : undefined,
+  };
+}
+
+/** Submissions matching a filter, newest first (from the kept log of the last MAX_SUBMISSIONS). */
+export async function findSubmissions(f: SubmissionFilter, limit = MAX_SUBMISSIONS): Promise<Submission[]> {
+  const s = store('content');
+  // Keys start with the save time in ms, so most of the log is skipped without reading it.
+  // A day either side covers the Pacific/UTC difference; exact dates are checked below.
+  const DAY = 86_400_000;
+  const lo = f.from ? Date.parse(f.from + 'T00:00:00Z') - DAY : -Infinity;
+  const hi = f.to ? Date.parse(f.to + 'T00:00:00Z') + 2 * DAY : Infinity;
+  const keys = (await s.list('submission:')).sort().reverse().filter((k) => {
+    const ms = Number(k.slice('submission:'.length).split('-')[0]);
+    return !Number.isFinite(ms) || (ms >= lo && ms <= hi);
+  });
+  const out: Submission[] = [];
+  for (let i = 0; i < keys.length && out.length < limit; i += 50) {
+    const batch = (await Promise.all(keys.slice(i, i + 50).map((k) => s.getJSON<Submission>(k)))).filter(Boolean) as Submission[];
+    for (const sub of batch) {
+      const day = pacificDate(sub.at);
+      if (f.from && day < f.from) continue;
+      if (f.to && day > f.to) continue;
+      if (f.kind && sub.kind !== f.kind) continue;
+      out.push(sub);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
 /** Fingerprint of a region's built content (scripts and spacing ignored). */
 export async function contentHash(html: string): Promise<string> {
   const norm = html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/\s+/g, ' ').trim();

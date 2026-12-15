@@ -253,6 +253,16 @@
       });
   });
 
+  // ------------------------------------------- growing one-line textareas ---
+  // <textarea data-autogrow rows="1"> starts one line high and grows with the text.
+  function autogrow(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + (t.offsetHeight - t.clientHeight)) + "px"; }
+  document.addEventListener("input", function (ev) { if (ev.target && ev.target.matches && ev.target.matches("textarea[data-autogrow]")) autogrow(ev.target); });
+  // Shrink back after a form is sent or reset.
+  document.addEventListener("reset", function (ev) {
+    var f = ev.target; if (!f || !f.querySelectorAll) return;
+    setTimeout(function () { f.querySelectorAll("textarea[data-autogrow]").forEach(function (t) { t.style.height = ""; }); }, 0);
+  }, true);
+
   // ------------------------------------------------------- Zeffy popup ---
   // A Zeffy "embed" link (zeffy.com/embed/...) opens over the Donate page, the way
   // Zeffy's own popup button does, so donors stay on the site. Any other link
