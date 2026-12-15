@@ -10,7 +10,7 @@ This guide walks through every part of the admin panel, in the order a new admin
 - Write and publish News posts
 - Upload and manage images
 - Choose who receives form submissions by email, and set up the account the website sends email from
-- Turn the Zeffy online-payment option on or off on the Donate page
+- Turn the Zeffy online-payment option on or off on the Donate page, and choose whether donors fill in NKU's form first or go straight to Zeffy
 - Add or remove other admins, and change your own password
 - Copy all admin content from the test site to the live site (used once, at go-live)
 
@@ -243,35 +243,35 @@ The password is stored encrypted and is never shown again, even to admins. To ch
 
 **Zeffy (online giving)**
 
-Zeffy is the free online payment service donors can use from the **Donate Now** form on the Donate page.
+Zeffy is the free online payment service donors use from the **Donate Now** button on the Donate page. Card and bank details are handled by Zeffy and its processor, Stripe; this website never sees them.
 
 - **Use Zeffy for "Donate Now"** (on by default) is the first item in the Zeffy card. It decides whether donors pay online through Zeffy or are contacted by NKU about payment. Click the page's **Save** button after changing it.
-    - **On:** after filling in the Donate Now form, the donor clicks **Continue to Zeffy to pay** and NKU's Zeffy donation form opens in a popup over the Donate page, where they pay by card or bank transfer.
+    - **On:** Donate Now works the way you pick in the next setting.
     - **Off:** the Donate Now form has no Zeffy buttons and does not mention Zeffy. It has one green **Send** button, and tells the donor the form goes to the North Kitsap United team and someone will contact them about payment, like the other Donate forms. After sending, the donor sees a thank-you message and stays on the site. The Pledge form's payment choice "Card or bank transfer (EFT) through Zeffy, monthly or quarterly" also changes to "Cash or bank transfer, monthly or quarterly". The save message adds *Zeffy is off: Donate Now shows a Send button.*
-- **When a donor clicks "Donate Now"** (only matters while Zeffy is on):
-    - **Our form first, then Zeffy** (the default): the donor fills in NKU's short form, it's sent to NKU, then the Zeffy form opens so they can pay. The amount, name and email they typed are already filled in on the Zeffy form (how often isn't, so monthly or quarterly donors pick that again in Zeffy).
-    - **Zeffy form only:** the Zeffy form opens straight away and NKU's form is skipped, so the gift details are only in Zeffy.
-- On a preview site (an address starting with deploy-preview-), Zeffy is always on and a blue note says so. Saving there doesn't change the on/off switch for the live test site, but the other settings on the page are shared with it.
-- **Zeffy link for card** and **Zeffy link for bank transfer (EFT):** paste the public web addresses of NKU's Zeffy donation forms. If only one is filled in, it is used for both. No Zeffy password is needed. The links are kept while Zeffy is off, ready for when you turn it back on.
-- If both boxes are left empty, NKU's own Zeffy donation form (https://www.zeffy.com/embed/donation-form/nku?modal=true) is used, and it shows in the card link box. A link that contains `/embed/` opens as a popup on the Donate page; any other Zeffy link opens as its own page.
+- **When a donor clicks "Donate Now"** (only matters while Zeffy is on). Pick one and click **Save**:
+    - **Our form first, then Zeffy** (the default): the donor fills in NKU's short form (name, email, phone, address, amount, how often, how they'd like to be listed). They click **Continue to Zeffy to pay**. The form is sent to NKU like any other form (email copy and the Recent list below), then NKU's Zeffy donation form opens in a popup over the Donate page. The **amount, first and last name and email** they typed are already filled in on the Zeffy form. **How often** can't be passed to Zeffy, so a monthly or quarterly donor picks that again on the Zeffy form.
+    - **Zeffy form only:** the Zeffy form opens in the popup as soon as the donor clicks Donate Now. NKU's form is skipped, so **the site sends no email and nothing appears in Recent**; the gift is only in Zeffy. To be told about these gifts, turn on new-donation notifications in your Zeffy account (sign in at zeffy.com) and send them to nku@rotaryknk.org.
+- The Zeffy popup closes with Zeffy's own **X** in its top corner, a click outside it, or the Esc key. The donor stays on the Donate page.
+- **Zeffy link for card** and **Zeffy link for bank transfer (EFT):** NKU's Zeffy form, https://www.zeffy.com/embed/donation-form/nku?modal=true, is already filled in as the card link and is used for both, since that one Zeffy form takes card and bank transfer. Leave the bank transfer (EFT) box blank: it then uses the card link. Whether donors see a bank transfer choice is set in your Zeffy account, not here. You only need to change these if NKU makes a different Zeffy form. If only one box is filled in, it is used for both; if both are emptied, NKU's form above is used again. A link that contains `/embed/` opens as a popup on the Donate page; any other Zeffy link opens as its own page. No Zeffy password is needed. The links are kept while Zeffy is off, ready for when you turn it back on.
+- **Preview sites:** a test copy of a change has an address starting with *deploy-preview-* (for example deploy-preview-25--northkitsapunitednew.netlify.app). There, Zeffy is always on and a blue note in this card says so. Previews share their settings with the main test site (northkitsapunitednew.netlify.app), so anything else you save on a preview's Admin page changes the main test site too; only the on/off switch is left alone.
 
-The Zeffy card with the switch on:
+The Zeffy card in Admin (older picture: the **When a donor clicks "Donate Now"** choice now sits under the switch, and NKU's Zeffy link is filled in):
 
 ![Zeffy card, Use Zeffy on](/admin-assets/guide/zeffy-on.webp)
 
-And with it off (the *No Zeffy links yet* note goes away):
+What donors see with **Our form first, then Zeffy**. NKU's form, with one **Continue to Zeffy to pay** button:
 
-![Zeffy card, Use Zeffy off](/admin-assets/guide/zeffy-off.webp)
+![Donate Now form, Continue to Zeffy to pay](/admin-assets/guide/donate-now-zeffy-on.webp)
 
-What donors see in the Donate Now form with Zeffy **on** (left) and **off** (right):
+Then the Zeffy form opens over the page, with the donor's name and amount already in:
 
-<div class="guide-pair">
+![Zeffy form popup, filled in](/admin-assets/guide/zeffy-popup-prefilled.webp)
 
-![Donate Now with Zeffy on](/admin-assets/guide/donate-now-zeffy-on.webp)
+With **Zeffy form only**, donors go straight to that Zeffy popup (empty, for them to fill in).
+
+With Zeffy **off**, Donate Now shows a Send button instead:
 
 ![Donate Now with Zeffy off, Send button](/admin-assets/guide/donate-now-zeffy-off.webp)
-
-</div>
 
 **Who gets the forms**
 
@@ -292,7 +292,15 @@ Type an address (yours is filled in) and click **Send test**. A sample *Pledge* 
 
 **Recent submissions**
 
-The bottom of the page lists the latest form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time, and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+The bottom of the page lists form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time (Pacific), and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+
+- **Newest 10:** when you open the page, only the 10 newest submissions show. Long lists scroll inside their own box.
+- **Filter by date:** fill in **From** and **To** and click **Show** to list every submission in that range. For one day, put the same date in both. Leave From empty for "everything up to" a date, or To empty for "everything since". The **Quick ranges** links fill in Today, Last 7 days, Last 30 days or This month for you.
+- **Filter by form:** pick a form (for example *Online Donation* or *Pledge*) in **Form**, on its own or with dates.
+- The line above the list says how many match. **Clear filter** goes back to the newest 10.
+- **Export to spreadsheet (CSV):** downloads a file that opens in Excel or Google Sheets, one row per submission, with the date, time, form, every field, the page it came from and who it was emailed to. With a filter on, it saves exactly what the filter shows; with no filter, it saves all kept submissions (up to 1,000), not only the 10 on screen.
+
+The picture below is from before the filter and export were added; the list itself looks the same.
 
 ![Recent submissions, one opened](/admin-assets/guide/recent.webp)
 

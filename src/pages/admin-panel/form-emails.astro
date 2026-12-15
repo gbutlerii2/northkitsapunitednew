@@ -1,10 +1,24 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { FORM_KINDS, SITE_EMAIL, getFormEmailSettings, listSubmissions } from '../../lib/content';
+import { FORM_KINDS, SITE_EMAIL, findSubmissions, getFormEmailSettings, pacificDate, submissionFilter } from '../../lib/content';
 import { getMailAccountView, mailStatus } from '../../lib/mail';
 
 const settings = await getFormEmailSettings();
-const submissions = await listSubmissions(50);
+// Recent submissions: the newest 10, or every kept one matching the date/form filter.
+const filter = submissionFilter(Astro.url.searchParams);
+const filtered = !!(filter.from || filter.to || filter.kind);
+const submissions = await findSubmissions(filter, filtered ? undefined : 10);
+const qs = new URLSearchParams(Object.entries(filter).filter(([, v]) => v) as [string, string][]).toString();
+const exportHref = '/api/admin/submissions.csv' + (qs ? '?' + qs : '');
+const today = pacificDate(new Date());
+const daysAgo = (n: number) => pacificDate(Date.now() - n * 86_400_000);
+const presets = [
+  { label: 'Today', from: today, to: today },
+  { label: 'Last 7 days', from: daysAgo(6), to: today },
+  { label: 'Last 30 days', from: daysAgo(29), to: today },
+  { label: 'This month', from: today.slice(0, 8) + '01', to: today },
+];
+const rangeText = filter.from && filter.to ? (filter.from === filter.to ? `on ${filter.from}` : `from ${filter.from} to ${filter.to}`) : filter.from ? `since ${filter.from}` : filter.to ? `up to ${filter.to}` : '';
 const humanizeKey = (k: string) => k.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 const show = (v: unknown) => (Array.isArray(v) ? v.join(', ') : String(v ?? ''));
 const status = await mailStatus();
@@ -167,12 +181,29 @@ const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-US', { dat
       <button type="submit" class="nku-btn shrink-0" disabled={!method}>Send test</button>
     </div>
   </form>
-  <div class="nku-card mt-8">
-    <h2 class="text-lg font-bold text-nku-green mb-3">Recent submissions</h2>
+  <div class="nku-card mt-8" id="recent">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <h2 class="text-lg font-bold text-nku-green">Recent submissions</h2>
+      <a class="nku-btn" href={exportHref} download>Export to spreadsheet (CSV)</a>
+    </div>
+    <form method="get" action="#recent" class="flex flex-wrap items-end gap-3 mb-2 text-sm">
+      <label class="block">From<input type="date" name="from" class="nku-input" value={filter.from || ''} max={today} /></label>
+      <label class="block">To<input type="date" name="to" class="nku-input" value={filter.to || ''} max={today} /></label>
+      <label class="block">Form<select name="kind" class="nku-input">
+        <option value="">All forms</option>
+        {Object.entries(FORM_KINDS).map(([k, label]) => <option value={k} selected={filter.kind === k}>{label}</option>)}
+      </select></label>
+      <button type="submit" class="nku-btn">Show</button>
+      {filtered && <a href="?#recent" class="underline text-nku-green">Clear filter</a>}
+    </form>
+    <p class="text-sm mb-3">Quick ranges: {presets.map((p, i) => (<>{i > 0 && ' · '}<a class="underline text-nku-green" href={`?from=${p.from}&to=${p.to}${filter.kind ? '&kind=' + filter.kind : ''}#recent`}>{p.label}</a></>))}. For one day, put the same date in From and To.</p>
+    <p class="text-sm text-nku-gray-light mb-3">{filtered
+      ? `${submissions.length} ${submissions.length === 1 ? 'submission' : 'submissions'}${filter.kind ? ` (${FORM_KINDS[filter.kind]})` : ''}${rangeText ? ' ' + rangeText : ''}. Export saves exactly these.`
+      : 'Showing the newest 10. Pick dates or a form to see more. Export saves everything kept (the last 1,000 forms), or only what the filter shows.'}</p>
     {submissions.length === 0 ? (
-      <p class="text-sm text-nku-gray-light">No forms have been sent through the website yet.</p>
+      <p class="text-sm text-nku-gray-light">{filtered ? 'No forms match this filter.' : 'No forms have been sent through the website yet.'}</p>
     ) : (
-      <div class="space-y-2">
+      <div class="space-y-2 max-h-[32rem] overflow-y-auto pr-1">
         {submissions.map((sub) => (
           <details class="border border-gray-100 rounded-lg p-3 text-sm">
             <summary class="cursor-pointer">
