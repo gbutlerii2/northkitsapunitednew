@@ -50,10 +50,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === 'Home' ? 'North Kitsap United - New' : `${title} | North Kitsap United - New`;
 // The NKU Tracker serves the campaign figures and receives the website's forms.
 const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.com';
+// NKU's Zeffy donation form. Donate Now opens it in Zeffy's own popup (embed script in <head>),
+// unless Admin > Forms & emails has Zeffy links set, which send the donor to those pages instead.
+const zeffyFormUrl = 'https://www.zeffy.com/embed/donation-form/nku?modal=true';
+const zeffyOn = formSettings.zeffyEnabled !== false;
 ---
 
 <!doctype html>
-<html lang="en" data-tracker-api={trackerApi} data-send-tracker={sendTracker ? "1" : "0"} data-zeffy-card={formSettings.zeffyCardUrl || undefined} data-zeffy-eft={formSettings.zeffyEftUrl || undefined} data-zeffy={formSettings.zeffyEnabled === false ? "off" : undefined}>
+<html lang="en" data-tracker-api={trackerApi} data-send-tracker={sendTracker ? "1" : "0"} data-zeffy-card={formSettings.zeffyCardUrl || undefined} data-zeffy-eft={formSettings.zeffyEftUrl || undefined} data-zeffy={zeffyOn ? undefined : "off"} data-zeffy-form={zeffyOn ? zeffyFormUrl : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -67,6 +71,7 @@ const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.co
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
     <title>{fullTitle}</title>
+    {zeffyOn && <script is:inline src="https://zeffy-scripts.s3.ca-central-1.amazonaws.com/embed-form-script.min.js"></script>}
   </head>
   <body class="page">
     <SiteHeader current={current} />

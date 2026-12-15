@@ -133,13 +133,13 @@ const handle: APIRoute = async ({ params, request, clientAddress }) => {
   const zeffyOn = settings ? settings.zeffyEnabled !== false : true;
   let redirect: string | undefined;
   if (kind === 'zeffy' && zeffyOn && settings && !settings.sendToTracker) {
+    // No links set: the page opens NKU's Zeffy form in a popup itself (see nku-site.js).
     redirect = (data.via === 'eft' ? settings.zeffyEftUrl : settings.zeffyCardUrl) || settings.zeffyCardUrl || settings.zeffyEftUrl || undefined;
-    if (!redirect) return fail('Online giving is not available right now. Please contact us and we will help you give.', 503);
   }
   return json({
     ok: true,
     emailed: emailed.length > 0,
     redirect,
-    message: kind !== 'zeffy' ? undefined : zeffyOn ? 'Thank you. Taking you to Zeffy to complete your gift…' : 'Thank you. Your gift details have been sent to the North Kitsap United team, and we’ll contact you about payment.',
+    message: kind !== 'zeffy' ? undefined : zeffyOn ? 'Thank you. Opening Zeffy to complete your gift…' : 'Thank you. Your gift details have been sent to the North Kitsap United team, and we’ll contact you about payment.',
   });
 };

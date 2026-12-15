@@ -9,6 +9,18 @@
   // Admin > Forms & emails can switch Zeffy off for the Donate page's Donate Now form.
   var ZEFFY_OFF = document.documentElement.getAttribute("data-zeffy") === "off";
   var ZEFFY_OFF_MSG = "Thank you. Your gift details have been sent to the North Kitsap United team, and we’ll contact you about payment.";
+  // Zeffy's embed script (in <head>) turns any element with a zeffy-form-link attribute into
+  // a button that opens NKU's Zeffy form in a popup. It looks for them when the page has loaded,
+  // which is after this (deferred) script runs, so add a hidden one here for Donate Now to press.
+  var ZEFFY_FORM = document.documentElement.getAttribute("data-zeffy-form");
+  var zeffyLauncher = null;
+  if (!ZEFFY_OFF && ZEFFY_FORM && document.querySelector('form[data-nku-form="zeffy"]')) {
+    zeffyLauncher = document.createElement("button");
+    zeffyLauncher.type = "button";
+    zeffyLauncher.hidden = true;
+    zeffyLauncher.setAttribute("zeffy-form-link", ZEFFY_FORM);
+    document.body.appendChild(zeffyLauncher);
+  }
   (function () {
     // Remove the parts that don't apply, so hidden buttons can't submit the form.
     document.querySelectorAll(ZEFFY_OFF ? "[data-zeffy-only]" : "[data-zeffy-off]").forEach(function (el) { el.remove(); });
@@ -228,17 +240,26 @@
         var zeffyOff = kind === "zeffy" && ZEFFY_OFF;
         var thanks = zeffyOff ? ZEFFY_OFF_MSG : (j.message || "Thank you. Your message has been sent to the North Kitsap United team, and we’ll get back to you soon.");
         var redirect = zeffyOff ? null : j.redirect;
+        var openZeffy = false;
         if (kind === "zeffy" && !zeffyOff) {
-          // Zeffy links set in Admin > Forms & emails take priority.
+          // Zeffy links set in Admin > Forms & emails take priority; otherwise
+          // NKU's Zeffy form opens in a popup on this page.
           var via = (collect(form, submitter).via || "card");
           var html = document.documentElement;
           var card = html.getAttribute("data-zeffy-card"), eft = html.getAttribute("data-zeffy-eft");
           var mine = via === "eft" ? (eft || card) : (card || eft);
           if (mine) redirect = mine;
+          else if (zeffyLauncher) { redirect = null; openZeffy = true; }
         }
         form.reset();
         showSent(form, thanks);
         if (redirect) setTimeout(function () { location.href = redirect; }, 900);
+        if (openZeffy) setTimeout(function () {
+          // Close our popup first: a page popup sits above everything, Zeffy's included.
+          var dlg = form.closest("dialog");
+          if (dlg && dlg.open) dlg.close();
+          zeffyLauncher.click();
+        }, 900);
       })
       .catch(function (e) {
         var msg = e && e.name === "AbortError" ? "Sorry, that is taking too long. Please try again in a moment, or email nku@rotaryknk.org."

@@ -96,10 +96,8 @@ const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-US', { dat
           <span class="block text-sm text-nku-gray-light">When this is off, the Donate Now popup on the Donate page has no Zeffy buttons and doesn't mention Zeffy. Instead it has a Send button and tells the donor the form goes to NKU and someone will contact them about payment, like the other Donate popups. The Pledge popup's Zeffy payment option also changes to "Cash or bank transfer, monthly or quarterly". The links below are kept for when you turn it back on.</span>
         </span>
       </label>
-      <p class="text-sm">After someone fills in the "Give online" form on the Donate page, they're sent to Zeffy to pay. Paste the links of your Zeffy donation forms here: one for card payments and one for bank transfer (EFT). If only one is filled in, it's used for both. No Zeffy password or login is needed for this, only the public links.</p>
-      {settings.zeffyEnabled && !settings.zeffyCardUrl && !settings.zeffyEftUrl && (
-        <p class="p-3 rounded bg-yellow-100 border border-yellow-300 text-yellow-900 text-sm">No Zeffy links yet.{settings.sendToTracker ? " Until they're added, the Tracker's own Zeffy links are used, if it has them." : " Until they're added, the \"Give online\" form tells donors online giving isn't available yet."}</p>
-      )}
+      <p class="text-sm">After someone fills in the Donate Now form on the Donate page, NKU's Zeffy donation form opens in a popup on the same page, where they choose card or bank transfer (EFT) and pay. Leave the two links below empty to keep it that way. Only paste links here if you want to send donors to different Zeffy pages instead (one for card, one for bank transfer; if only one is filled in, it's used for both).</p>
+      
       <div class="grid sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium mb-1" for="zeffyCardUrl">Zeffy link for card</label>

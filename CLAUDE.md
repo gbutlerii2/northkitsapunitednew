@@ -35,7 +35,7 @@ This is an informational website for the North Kitsap United community project, 
 
 `public/js/nku-site.js` talks to the NKU Tracker API (default `https://nku-tracker.com`; override with the `PUBLIC_TRACKER_API` build variable):
 - Every `<form data-nku-form="KIND">` posts JSON to `/api/submit/KIND` (contact, donation-question, gift, zeffy, pledge, inkind, volunteer, updates). Submissions land in the Tracker's website inbox (nku-tracker.com/inbox.html).
-- The Zeffy form records the gift in the Tracker first, then sends the donor on to Zeffy (links set as `ZEFFY_CARD_URL` / `ZEFFY_EFT_URL` on the nku-tracker Netlify project).
+- The Zeffy form records the gift first, then opens NKU's Zeffy donation form (`https://www.zeffy.com/embed/donation-form/nku?modal=true`, set in `BaseLayout.astro`) in Zeffy's popup, using Zeffy's embed script in `<head>`. Zeffy links set in Admin > Forms & emails override this and send the donor to those pages instead.
 - The Home page's Overview (`[data-nku-campaign]`) fills Pledged, Received to date, Estimated cost and the progress bar from `/api/public/campaign`.
 
 ### Static Assets
