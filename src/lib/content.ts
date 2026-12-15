@@ -412,13 +412,17 @@ export function parseEmailList(s: string): { valid: string[]; invalid: string[] 
   return { valid, invalid: parts.filter((p) => !EMAIL_RE.test(p)) };
 }
 
+/** NKU's Zeffy donation form (Gerry, 2026-12-15). Used when no link is set in Admin > Forms & emails.
+ *  An /embed/ link opens as a popup on the Donate page; any other Zeffy link opens as its own page. */
+export const DEFAULT_ZEFFY_URL = 'https://www.zeffy.com/embed/donation-form/nku?modal=true';
+
 export async function getFormEmailSettings(): Promise<FormEmailSettings> {
   const saved = await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY);
   return {
     defaultTo: saved?.defaultTo ?? '',
     perForm: saved?.perForm ?? {},
     sendToTracker: saved?.sendToTracker ?? true,
-    zeffyCardUrl: saved?.zeffyCardUrl ?? '',
+    zeffyCardUrl: saved?.zeffyCardUrl || DEFAULT_ZEFFY_URL,
     zeffyEftUrl: saved?.zeffyEftUrl ?? '',
     zeffyEnabled: saved?.zeffyEnabled ?? true,
     updatedAt: saved?.updatedAt,

@@ -140,6 +140,6 @@ const handle: APIRoute = async ({ params, request, clientAddress }) => {
     ok: true,
     emailed: emailed.length > 0,
     redirect,
-    message: kind !== 'zeffy' ? undefined : zeffyOn ? 'Thank you. Taking you to Zeffy to complete your gift…' : 'Thank you. Your gift details have been sent to the North Kitsap United team, and we’ll contact you about payment.',
+    message: kind !== 'zeffy' ? undefined : zeffyOn ? 'Thank you. Opening Zeffy so you can complete your gift…' : 'Thank you. Your gift details have been sent to the North Kitsap United team, and we’ll contact you about payment.',
   });
 };

@@ -246,10 +246,10 @@ The password is stored encrypted and is never shown again, even to admins. To ch
 Zeffy is the free online payment service donors can use from the **Donate Now** form on the Donate page.
 
 - **Use Zeffy for "Donate Now"** (on by default) is the first item in the Zeffy card. It decides whether donors pay online through Zeffy or are contacted by NKU about payment. Click the page's **Save** button after changing it.
-    - **On:** after filling in the Donate Now form, the donor is sent to Zeffy to pay by card or bank transfer.
+    - **On:** after filling in the Donate Now form, the donor clicks **Continue to Zeffy to pay** and NKU's Zeffy donation form opens in a popup over the Donate page, where they pay by card or bank transfer.
     - **Off:** the Donate Now form has no Zeffy buttons and does not mention Zeffy. It has one green **Send** button, and tells the donor the form goes to the North Kitsap United team and someone will contact them about payment, like the other Donate forms. After sending, the donor sees a thank-you message and stays on the site. The Pledge form's payment choice "Card or bank transfer (EFT) through Zeffy, monthly or quarterly" also changes to "Cash or bank transfer, monthly or quarterly". The save message adds *Zeffy is off: Donate Now shows a Send button.*
 - **Zeffy link for card** and **Zeffy link for bank transfer (EFT):** paste the public web addresses of NKU's Zeffy donation forms. If only one is filled in, it is used for both. No Zeffy password is needed. The links are kept while Zeffy is off, ready for when you turn it back on.
-- With Zeffy on and no links set, a yellow *No Zeffy links yet* note appears. The Tracker's own Zeffy links are then used if the Tracker is on; if the Tracker is off too, donors are told online giving isn't available yet.
+- If both boxes are left empty, NKU's own Zeffy donation form (https://www.zeffy.com/embed/donation-form/nku?modal=true) is used, and it shows in the card link box. A link that contains `/embed/` opens as a popup on the Donate page; any other Zeffy link opens as its own page.
 
 The Zeffy card with the switch on:
 

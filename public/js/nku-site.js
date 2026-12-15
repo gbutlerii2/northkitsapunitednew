@@ -238,7 +238,7 @@
         }
         form.reset();
         showSent(form, thanks);
-        if (redirect) setTimeout(function () { location.href = redirect; }, 900);
+        if (redirect) setTimeout(function () { goToZeffy(redirect, form); }, 900);
       })
       .catch(function (e) {
         var msg = e && e.name === "AbortError" ? "Sorry, that is taking too long. Please try again in a moment, or email nku@rotaryknk.org."
@@ -251,6 +251,49 @@
         Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
       });
   });
+
+  // ------------------------------------------------------- Zeffy popup ---
+  // A Zeffy "embed" link (zeffy.com/embed/...) opens over the Donate page, the way
+  // Zeffy's own popup button does, so donors stay on the site. Any other link
+  // (an ordinary Zeffy page, or one from the Tracker) opens as its own page.
+  var ZEFFY_MSG_ID = "zeffy-iframe";
+  function isZeffyEmbed(url) {
+    try { var u = new URL(url, location.href); return /(^|\.)zeffy\.com$/.test(u.hostname) && /^\/embed\//.test(u.pathname); }
+    catch (e) { return false; }
+  }
+  function goToZeffy(url, form) {
+    if (!isZeffyEmbed(url) || typeof HTMLDialogElement !== "function") { location.href = url; return; }
+    var from = form && form.closest("dialog");
+    if (from && from.open) from.close();
+    var d = document.getElementById("zeffy-pay");
+    if (!d) {
+      d = document.createElement("dialog");
+      d.id = "zeffy-pay";
+      d.className = "zeffy-pay";
+      d.setAttribute("aria-label", "Donate through Zeffy");
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "zeffy-pay-close"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
+      x.addEventListener("click", function () { d.close(); });
+      var f = document.createElement("iframe");
+      f.title = "Donation form powered and secured by Zeffy";
+      f.setAttribute("allow", "payment");
+      f.addEventListener("load", function () { try { f.contentWindow.postMessage({ id: ZEFFY_MSG_ID, open: true }, "*"); } catch (e) {} });
+      d.appendChild(x); d.appendChild(f);
+      d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+      d.addEventListener("close", function () { document.body.classList.remove("modal-open"); });
+      document.body.appendChild(d);
+      // Zeffy's form asks to be closed (its own X, or when the donor is done).
+      window.addEventListener("message", function (ev) {
+        if (ev.origin && !/(^|\.)zeffy\.com$/.test(new URL(ev.origin).hostname)) return;
+        if (ev.data && ev.data.id === ZEFFY_MSG_ID && ev.data.close && d.open) d.close();
+      });
+    }
+    var frame = d.querySelector("iframe");
+    var src = new URL(url, location.href); src.searchParams.set("cachebust", Date.now());
+    frame.src = src.toString();
+    d.showModal();
+    document.body.classList.add("modal-open");
+  }
 
   // ------------------------------------------------------ menu drop-downs ---
   // About ▾ and Partners ▾ open on a tap or click (phones can't hover), close on a
