@@ -271,14 +271,12 @@
       d.id = "zeffy-pay";
       d.className = "zeffy-pay";
       d.setAttribute("aria-label", "Donate through Zeffy");
-      var x = document.createElement("button");
-      x.type = "button"; x.className = "zeffy-pay-close"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
-      x.addEventListener("click", function () { d.close(); });
+      // Zeffy draws its own close (X) button inside the form; Escape and a click outside also close it.
       var f = document.createElement("iframe");
       f.title = "Donation form powered and secured by Zeffy";
       f.setAttribute("allow", "payment");
       f.addEventListener("load", function () { try { f.contentWindow.postMessage({ id: ZEFFY_MSG_ID, open: true }, "*"); } catch (e) {} });
-      d.appendChild(x); d.appendChild(f);
+      d.appendChild(f);
       d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
       d.addEventListener("close", function () { document.body.classList.remove("modal-open"); });
       document.body.appendChild(d);
