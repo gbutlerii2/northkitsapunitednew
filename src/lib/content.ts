@@ -416,6 +416,9 @@ export function parseEmailList(s: string): { valid: string[]; invalid: string[] 
  *  An /embed/ link opens as a popup on the Donate page; any other Zeffy link opens as its own page. */
 export const DEFAULT_ZEFFY_URL = 'https://www.zeffy.com/embed/donation-form/nku?modal=true';
 
+declare const __NKU_PREVIEW__: boolean;
+const IS_PREVIEW = typeof __NKU_PREVIEW__ === 'boolean' && __NKU_PREVIEW__;
+
 export async function getFormEmailSettings(): Promise<FormEmailSettings> {
   const saved = await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY);
   return {
@@ -424,7 +427,7 @@ export async function getFormEmailSettings(): Promise<FormEmailSettings> {
     sendToTracker: saved?.sendToTracker ?? true,
     zeffyCardUrl: saved?.zeffyCardUrl || DEFAULT_ZEFFY_URL,
     zeffyEftUrl: saved?.zeffyEftUrl ?? '',
-    zeffyEnabled: saved?.zeffyEnabled ?? true,
+    zeffyEnabled: IS_PREVIEW || (saved?.zeffyEnabled ?? true),
     updatedAt: saved?.updatedAt,
     updatedBy: saved?.updatedBy,
   };

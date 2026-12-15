@@ -43,7 +43,12 @@ export default defineConfig({
     },
     // When this version of the site was built. Used to warn editors when a page
     // they edited earlier has since been changed in the code.
-    define: { __NKU_BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
+    define: {
+      __NKU_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+      // Netlify deploy previews (CONTEXT=deploy-preview) always show Zeffy on Donate Now,
+      // whatever the shared Admin switch says, so a PR can be checked without changing the live test site.
+      __NKU_PREVIEW__: JSON.stringify(process.env.CONTEXT === 'deploy-preview'),
+    },
   },
 
   integrations: [
