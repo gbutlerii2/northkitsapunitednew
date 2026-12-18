@@ -711,13 +711,22 @@
     else await insertImageAfter(target, files[0]);
   });
 
+  // Sets the description (alt) and title the upload box returned, if any.
+  function applyInfo(img, r) {
+    if (r.alt) img.alt = r.alt;
+    if (r.title) img.title = r.title; else img.removeAttribute('title');
+  }
+
   async function replaceImage(img, file) {
+    var info = await nkuAskImageInfo({ file: file, alt: img.getAttribute('alt') || '', title: img.getAttribute('title') || '' });
+    if (!info) return;
     img.classList.add('nku-ed-busy');
     try {
-      var r = await nkuUpload(file);
+      var r = await nkuUpload(file, info);
       img.src = r.url;
       img.removeAttribute('srcset');
       img.removeAttribute('sizes');
+      applyInfo(img, r);
       markDirty();
       nkuToast('Image replaced. Remember to Save.');
     } catch (ex) { nkuToast(ex.message, 'error'); }
@@ -725,23 +734,23 @@
   }
 
   async function fillPhotoSlot(slot, file) {
+    var isLogo = slot.classList.contains('logo-ph');
+    var box = isLogo && slot.closest('.logo-box');
+    var name = box && box.querySelector('h2,h3,strong');
+    var guess = isLogo ? (name ? name.textContent.trim() + ' logo' : 'Logo') : (slot.getAttribute('aria-label') || '').replace(/^Photo to come:\s*/i, '');
+    var info = await nkuAskImageInfo({ file: file, alt: guess });
+    if (!info) return;
     slot.classList.add('nku-ed-busy');
     try {
-      var r = await nkuUpload(file);
+      var r = await nkuUpload(file, info);
       var img = document.createElement('img');
       img.src = r.url;
-      if (slot.classList.contains('logo-ph')) {
-        var box = slot.closest('.logo-box');
-        var name = box && box.querySelector('h2,h3,strong');
-        img.alt = name ? name.textContent.trim() + ' logo' : 'Logo';
-        img.className = 'logo-img';
-      } else {
-        img.alt = (slot.getAttribute('aria-label') || '').replace(/^Photo to come:\s*/i, '');
-        img.className = 'img-full';
-      }
+      img.alt = guess;
+      img.className = isLogo ? 'logo-img' : 'img-full';
+      applyInfo(img, r);
       slot.replaceWith(img);
       markDirty();
-      nkuToast((img.className === 'logo-img' ? 'Logo' : 'Photo') + ' added. Click it to check its description, then Save.');
+      nkuToast((isLogo ? 'Logo' : 'Photo') + ' added. Remember to Save.');
     } catch (ex) {
       slot.classList.remove('nku-ed-busy');
       nkuToast(ex.message, 'error');
@@ -757,12 +766,13 @@
       var img = document.createElement('img');
       img.src = r.url;
       img.alt = '';
+      applyInfo(img, r);
       img.className = 'rounded-lg my-4';
       img.style.width = '100%';
       img.style.height = 'auto';
       ph.replaceWith(img);
       markDirty();
-      nkuToast('Image added. Click it to describe it, then Save.');
+      nkuToast('Image added. Remember to Save.');
     } catch (ex) {
       ph.remove();
       nkuToast(ex.message, 'error');
@@ -773,13 +783,27 @@
   var imgPop = el('div', 'nku-ed-ui nku-ed-imgpop');
   var popImg = null;
   imgPop.appendChild(btn('Replace…', 'Choose a new picture', async function () {
+    var img = popImg;
     var f = (await nkuPickFile())[0];
-    if (f && popImg) replaceImage(popImg, f);
+    hideImgPop();
+    if (f && img) replaceImage(img, f);
   }));
-  imgPop.appendChild(btn('Description', 'Text for people who can\'t see the image', function () {
-    if (!popImg) return;
-    var alt = prompt('Describe this image:', popImg.getAttribute('alt') || '');
-    if (alt !== null) { popImg.setAttribute('alt', alt); markDirty(); }
+  imgPop.appendChild(btn('Description', 'Description and title, for search engines and people who can\'t see the image', async function () {
+    var img = popImg;
+    if (!img) return;
+    hideImgPop();
+    var info = await nkuAskImageInfo({
+      heading: 'Description and title', okLabel: 'Save', src: img.currentSrc || img.src,
+      alt: img.getAttribute('alt') || '', title: img.getAttribute('title') || '',
+    });
+    if (!info) return;
+    try {
+      // Saved for this picture everywhere it appears on the site (Admin > Images shows the same).
+      await nkuApi('/api/admin/image-info', 'POST', { src: siteSrc(img), alt: info.alt, title: info.title });
+      img.setAttribute('alt', info.alt);
+      if (info.title) img.setAttribute('title', info.title); else img.removeAttribute('title');
+      nkuToast('Description saved. It applies wherever this picture is used.');
+    } catch (ex) { nkuToast(ex.message, 'error'); }
   }));
   [['S', '33%'], ['M', '50%'], ['L', '75%'], ['Full', '100%']].forEach(function (s) {
     imgPop.appendChild(btn(s[0], 'Width ' + s[1], function () {
@@ -795,6 +819,12 @@
   });
   imgPop.appendChild(btn('Delete', 'Remove image', function () { if (popImg) { removeBlock(popImg); hideImgPop(); } }, 'nku-ed-danger'));
   document.body.appendChild(imgPop);
+
+  // The picture's address as Admin > Images knows it: /path for this site, the full address for others.
+  function siteSrc(img) {
+    var u = new URL(img.getAttribute('src') || '', location.href);
+    return u.origin === location.origin ? decodeURI(u.pathname) : u.origin + decodeURI(u.pathname);
+  }
 
   function showImgPop(img) {
     popImg = img;

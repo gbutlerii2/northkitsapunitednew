@@ -80,7 +80,8 @@
         var r = await nkuUpload(file);
         var img = document.createElement('img');
         img.src = r.url;
-        img.alt = '';
+        img.alt = r.alt || '';
+        if (r.title) img.title = r.title;
         var p = document.createElement('p');
         p.appendChild(img);
         ph.replaceWith(p);

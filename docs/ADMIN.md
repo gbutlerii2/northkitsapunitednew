@@ -21,6 +21,7 @@ The admin lets approved people change the website without touching code.
 | Undo saved changes | **History** in the editing bar (last 15 versions), or **Reset to original** |
 | News posts | Admin panel → **News** → **New post** (title, date, summary, main image, story) |
 | Upload or remove images | Admin panel → **Images** |
+| Describe a picture for search engines (alt text, title) | Admin panel → **Images**, or click the picture while editing and choose **Description** |
 | Change your password, add/remove editors | Admin panel → **Users & password** |
 
 Edits go live as soon as you click **Save**. There is no rebuild.
@@ -44,6 +45,7 @@ Once a page has been edited in the admin, the saved version is shown instead of 
 - Pages with live lists use `editable="regions"` and wrap only their static parts (see `src/pages/materials.astro`, whose News tab lists the posts).
 - Header scripts (Admin > Header scripts): `settings:head-scripts` in `nku-content`. `BaseLayout` adds the enabled ones for the current page, unchanged (not sanitized; admins only), at the end of `<head>` or before `</body>`. Admin panel pages never get them. Saving purges the page cache.
 - News posts: `news:<id>` in `nku-content`. Images: `nku-media`, served from `/uploads/...`.
+- Image search info (Admin > Images, the editor's picture **Description** button and the upload box): `settings:image-info` in `nku-content`, a map from image address (`/images/...`, `/uploads/...`, or a full address for other sites) to `{ alt, title }`. `src/middleware.ts` sets those `alt`/`title` attributes on every matching `<img>` in public HTML pages, so one entry covers every page that shows the picture, edited regions included. Saving purges the page cache. The Images page finds pictures by reading each page in `SITE_PAGES` (plus the News tab) in the browser.
 - Accounts: `nku-users`. Passwords are PBKDF2-SHA256 hashes (210,000 rounds). Logins are locked for 15 minutes after 8 failures. The login cookie is HttpOnly, SameSite=Lax, signed with `SESSION_SECRET`, and lasts 8 hours. Admin API calls must come from the same site.
 
 > Production runs on Cloudflare, where data is in the R2 bucket `nku-site-data` instead of Netlify Blobs. See `docs/HOSTING.md`.
