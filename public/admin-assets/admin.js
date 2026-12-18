@@ -231,4 +231,61 @@
       try { await nkuApi('/api/admin/users', 'POST', { action: 'remove', email: b.dataset.removeUser }); location.reload(); } catch (ex) { nkuToast(ex.message, 'error'); }
     });
   });
+
+  // ---- header scripts ----
+  var hs = $('#head-scripts');
+  if (hs) {
+    var hsList = $('#hs-list');
+    var hsTemplate = $('[data-template]', hsList);
+    hsTemplate.parentNode.removeChild(hsTemplate);
+    var hsSeq = 0;
+    var hsWire = function (item) {
+      var n = 'hs-place-' + (hsSeq++);
+      $$('.hs-place', item).forEach(function (r) { r.name = n; });
+      $('.hs-remove', item).addEventListener('click', function () {
+        var name = $('.hs-name', item).value.trim() || 'this script';
+        if (!confirm('Remove ' + name + '? It comes off the site when you click Save scripts.')) return;
+        item.parentNode.removeChild(item);
+      });
+    };
+    $$('.hs-item', hsList).forEach(hsWire);
+    $('#hs-add').addEventListener('click', function () {
+      var empty = $('#hs-empty');
+      if (empty) empty.parentNode.removeChild(empty);
+      var item = hsTemplate.cloneNode(true);
+      item.classList.remove('hidden');
+      item.removeAttribute('data-template');
+      hsList.appendChild(item);
+      hsWire(item);
+      $('.hs-name', item).focus();
+    });
+    hs.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var max = Number(hs.dataset.max) || 20000;
+      var scripts = $$('.hs-item', hsList).map(function (item) {
+        return {
+          id: item.dataset.id || '',
+          name: $('.hs-name', item).value,
+          enabled: $('.hs-enabled', item).checked,
+          placement: ($('.hs-place:checked', item) || {}).value || 'head',
+          pages: $('.hs-pages', item).value,
+          code: $('.hs-code', item).value,
+        };
+      }).filter(function (s) { return s.code.trim() || s.name.trim(); });
+      for (var s of scripts) {
+        if (s.code.length > max) return nkuToast('"' + (s.name || 'A script') + '" is too long.', 'error');
+        if (s.code.trim() && !/<\w/.test(s.code)) return nkuToast('"' + (s.name || 'A script') + '" needs its <script> tags. Paste the snippet exactly as the tool gives it.', 'error');
+      }
+      var btn = hs.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        await nkuApi('/api/admin/head-scripts', 'POST', { scripts: scripts });
+        nkuToast('Saved. The site is updated.');
+        setTimeout(function () { location.reload(); }, 800);
+      } catch (ex) {
+        nkuToast(ex.message, 'error');
+        btn.disabled = false;
+      }
+    });
+  }
 })();

@@ -35,7 +35,7 @@ You log in at the site address followed by **/admin-panel**, using the email and
 
 1. Open https://www.northkitsapunited.com/admin-panel (or the test site address).
 2. Type your **Email** and **Password**, then click **Log in**.
-3. The first time, a yellow box says *Please change your password*. Click **Change it now** and follow section 7. Do this before anything else.
+3. The first time, a yellow box says *Please change your password*. Click **Change it now** and follow section 8. Do this before anything else.
 
 ![The admin login page](/admin-assets/guide/01-login.webp)
 
@@ -304,7 +304,26 @@ The picture below is from before the filter and export were added; the list itse
 
 ![Recent submissions, one opened](/admin-assets/guide/recent.webp)
 
-## 7. Users & password
+## 7. Header scripts
+
+**Header scripts** is for code that outside tools ask you to add "to the `<head>` of every page", such as Google Analytics, Google Tag Manager, a Meta (Facebook) Pixel or a Google Search Console verification tag.
+
+**Add a script**
+
+1. Click **Add a script**.
+2. Give it a **Name** you will recognise, such as *Google Analytics*. Visitors never see it.
+3. Paste the tool's code into **Code** exactly as the tool gives it, including the `<script>` tags.
+4. **Where on the page:** leave it on *In the header* unless the tool says otherwise. Google Tag Manager gives two parts: the `<script>` part goes *In the header*, and the `<noscript>` part goes in a second script set to *At the end of the page*.
+5. **Pages:** leave it empty for every page. To use it on some pages only, type one page address per line, such as `/donate`. End an address with `/*` to cover every page under it, such as `/news/*`. **Page addresses on this site** at the bottom lists them.
+6. Click **Save scripts**. The site is updated straight away.
+
+**Turn a script off or remove it**
+
+Untick **On** to stop using a script but keep its code, or click **Remove** to delete it. Then click **Save scripts**.
+
+Only paste code from a service you trust: it runs in every visitor's browser exactly as written. If the site looks or behaves wrong after you save, untick **On** for the newest script and save again. Scripts are never added to the admin panel's own pages, so you can always get back in to fix them.
+
+## 8. Users & password
 
 **Users & password** is where you change your own password and decide who else can log in. Every admin has the same powers, so only add people you trust.
 
@@ -330,7 +349,7 @@ Click **Remove** beside their email and confirm. They can no longer log in. You 
 
 There is no "forgot password" email. Another admin removes the person and adds them again with a new starting password. If no admin can log in at all, ask the web developer to reset the first admin account.
 
-## 8. Copy content (go-live)
+## 9. Copy content (go-live)
 
 **Copy content** copies everything made in the admin panel from one copy of the site into the one you are logged in to. It is used at go-live to bring the test site's work onto the live site, and afterwards to refresh the test site with live content.
 
@@ -351,11 +370,11 @@ If it stops partway, nothing already copied is lost. Click the button again to f
 
 The full go-live order (which the web developer follows) is in the GO-LIVE checklist in the site's code repository.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| I can't log in | Check the email spelling and Caps Lock. After 8 wrong tries, wait 15 minutes. Still stuck: ask another admin to re-add you (section 7). |
+| I can't log in | Check the email spelling and Caps Lock. After 8 wrong tries, wait 15 minutes. Still stuck: ask another admin to re-add you (section 8). |
 | I don't see the green bar on a page | You are not logged in, or your 8-hour login ran out. Log in at /admin-panel, then reopen the page. |
 | My change isn't showing | Make sure you clicked **Save** and saw *Saved. Your changes are live.* Then refresh the page (Ctrl+F5 on Windows, Cmd+Shift+R on Mac). |
 | I saved a mistake | **History** in the green bar, then **Restore** an earlier version (section 2). |

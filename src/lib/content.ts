@@ -629,3 +629,97 @@ export async function acknowledgeRegion(path: string, id: string, baseHash: stri
   await purgePages();
   return true;
 }
+
+// ---------- header scripts (Admin > Header scripts) ----------
+
+/** Code an admin adds to the site's pages, such as Google Analytics or a verification tag.
+ *  It goes into the pages exactly as typed (not cleaned), so only admins can change it. */
+export interface HeadScript {
+  id: string;
+  name: string;
+  enabled: boolean;
+  /** 'head' = inside <head>; 'body' = just before </body> (for the <noscript> part some tools ask for). */
+  placement: 'head' | 'body';
+  /** Empty = every page. Otherwise page addresses, such as /donate; /news/* covers every page under /news. */
+  pages: string[];
+  code: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+const HEAD_SCRIPTS_KEY = 'settings:head-scripts';
+export const MAX_HEAD_SCRIPT_CHARS = 20_000;
+export const MAX_HEAD_SCRIPTS = 30;
+
+export async function listHeadScripts(): Promise<HeadScript[]> {
+  const saved = await store('content').getJSON<{ scripts?: HeadScript[] }>(HEAD_SCRIPTS_KEY);
+  return Array.isArray(saved?.scripts) ? saved!.scripts : [];
+}
+
+/** Splits the page list typed in the admin (one per line, or commas) into clean paths. */
+export function parsePageList(s: unknown): { valid: string[]; invalid: string[] } {
+  const parts = (Array.isArray(s) ? s : String(s || '').split(/[\n,]+/)).map((p) => String(p).trim()).filter(Boolean);
+  const valid: string[] = [];
+  const invalid: string[] = [];
+  for (const raw of parts) {
+    let p = raw;
+    try {
+      if (/^https?:\/\//i.test(p)) p = new URL(p).pathname;
+    } catch {
+      /* not a URL */
+    }
+    if (!p.startsWith('/')) p = '/' + p;
+    const star = p.endsWith('/*');
+    const base = pagePath(star ? p.slice(0, -2) || '/' : p);
+    if (/[\s"'<>*?#]/.test(base)) invalid.push(raw);
+    else valid.push(star ? (base === '/' ? '/*' : base + '/*') : base);
+  }
+  return { valid: [...new Set(valid)], invalid };
+}
+
+export function pageMatches(pages: string[], pathname: string): boolean {
+  if (!pages.length) return true;
+  const p = pagePath(pathname);
+  return pages.some((pat) => {
+    if (pat.endsWith('/*')) {
+      const base = pat.slice(0, -2);
+      return base === '' || p === base || p.startsWith(base + '/');
+    }
+    return p === pat;
+  });
+}
+
+/** The enabled scripts for one page, split by where they go. Never throws: pages still load if storage is down. */
+export async function headScriptsFor(pathname: string): Promise<{ head: string; body: string }> {
+  try {
+    const list = (await listHeadScripts()).filter((s) => s.enabled && s.code.trim() && pageMatches(s.pages || [], pathname));
+    const join = (where: 'head' | 'body') =>
+      list.filter((s) => (s.placement || 'head') === where).map((s) => `<!-- ${s.name.replace(/--/g, '- -')} -->\n${s.code}`).join('\n');
+    return { head: join('head'), body: join('body') };
+  } catch {
+    return { head: '', body: '' };
+  }
+}
+
+export async function saveHeadScripts(input: Partial<HeadScript>[], by: string): Promise<HeadScript[]> {
+  if (!Array.isArray(input)) throw new Error('Nothing to save.');
+  if (input.length > MAX_HEAD_SCRIPTS) throw new Error(`You can have at most ${MAX_HEAD_SCRIPTS} scripts.`);
+  const before = await listHeadScripts();
+  const now = new Date().toISOString();
+  const out: HeadScript[] = input.map((s, i) => {
+    const name = String(s.name || '').trim().slice(0, 100) || `Script ${i + 1}`;
+    const code = String(s.code || '').trim();
+    if (code.length > MAX_HEAD_SCRIPT_CHARS) throw new Error(`"${name}" is too long (over ${MAX_HEAD_SCRIPT_CHARS.toLocaleString('en-US')} characters).`);
+    const pages = parsePageList(s.pages);
+    if (pages.invalid.length) throw new Error(`"${name}": these don't look like page addresses: ${pages.invalid.slice(0, 5).join(', ')}`);
+    const id = /^[a-z0-9-]{1,40}$/.test(String(s.id || '')) ? String(s.id) : crypto.randomUUID().slice(0, 8);
+    const rec: HeadScript = { id, name, enabled: s.enabled !== false, placement: s.placement === 'body' ? 'body' : 'head', pages: pages.valid, code };
+    const old = before.find((b) => b.id === id);
+    const same = old && old.name === rec.name && old.enabled === rec.enabled && old.placement === rec.placement && old.code === rec.code && old.pages.join('\n') === rec.pages.join('\n');
+    return { ...rec, updatedAt: same ? old!.updatedAt : now, updatedBy: same ? old!.updatedBy : by };
+  });
+  await store('content').setJSON(HEAD_SCRIPTS_KEY, { scripts: out, updatedAt: now, updatedBy: by });
+  // Every page carries these, so refresh the cached copies.
+  await purgePages();
+  return out;
+}
