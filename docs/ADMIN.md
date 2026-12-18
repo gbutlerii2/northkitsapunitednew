@@ -42,6 +42,7 @@ Once a page has been edited in the admin, the saved version is shown instead of 
 - The header banner and footer are shared regions with path `/_site` (ids `header`, `footer`), shown on every page.
 - Stale warning: each save stores `baseHash`, a hash of the region's built HTML. If the current build's hash differs, admins see the warning. Older saves without a hash are flagged as "maybe" when saved before the build time (`__NKU_BUILD_TIME__`). The `ack` action on `/api/admin/region` marks a region as up to date.
 - Pages with live lists use `editable="regions"` and wrap only their static parts (see `src/pages/materials.astro`, whose News tab lists the posts).
+- Header scripts (Admin > Header scripts): `settings:head-scripts` in `nku-content`. `BaseLayout` adds the enabled ones for the current page, unchanged (not sanitized; admins only), at the end of `<head>` or before `</body>`. Admin panel pages never get them. Saving purges the page cache.
 - News posts: `news:<id>` in `nku-content`. Images: `nku-media`, served from `/uploads/...`.
 - Accounts: `nku-users`. Passwords are PBKDF2-SHA256 hashes (210,000 rounds). Logins are locked for 15 minutes after 8 failures. The login cookie is HttpOnly, SameSite=Lax, signed with `SESSION_SECRET`, and lasts 8 hours. Admin API calls must come from the same site.
 

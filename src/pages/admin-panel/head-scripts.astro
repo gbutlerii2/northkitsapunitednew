@@ -1,0 +1,74 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { listHeadScripts, MAX_HEAD_SCRIPT_CHARS } from '../../lib/content';
+import { SITE_PAGES } from '../../lib/site-pages.mjs';
+
+const scripts = await listHeadScripts();
+const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles' }) : '');
+const blank = { id: '', name: '', enabled: true, placement: 'head', pages: [] as string[], code: '' };
+---
+
+<AdminLayout title="Header scripts" active="head-scripts">
+  <p class="mb-4 text-sm">Add code that tools such as Google Analytics, Google Tag Manager, Meta Pixel or Google Search Console ask you to paste "into the &lt;head&gt; of every page". Paste their snippet exactly as given, including the <code>&lt;script&gt;</code> tags. Each script can go on every page or only on the pages you list.</p>
+  <div class="mb-6 p-4 rounded-lg bg-yellow-100 border border-yellow-300 text-yellow-900 text-sm">
+    <strong>Only paste code from a service you trust.</strong> It runs on every visitor's browser exactly as written, and a mistake can break the look of the site. If a page looks wrong after saving, untick <em>On</em> for the newest script and save again. These scripts are not added to the admin panel itself.
+  </div>
+
+  <form id="head-scripts" class="space-y-6" data-max={MAX_HEAD_SCRIPT_CHARS}>
+    <div id="hs-list" class="space-y-6">
+      {scripts.length === 0 && <p id="hs-empty" class="text-sm text-nku-gray-light">No scripts yet. Click <strong>Add a script</strong> to start.</p>}
+      {[...scripts, blank].map((s, i) => (
+        <fieldset class:list={['nku-card space-y-4 hs-item', { hidden: i === scripts.length }]} data-id={s.id} data-template={i === scripts.length ? '1' : undefined}>
+          <div class="flex flex-wrap items-center gap-4 justify-between">
+            <label class="flex-1 min-w-[14rem]">
+              <span class="block text-sm font-medium mb-1">Name <span class="font-normal text-nku-gray-light">(for you, e.g. "Google Analytics")</span></span>
+              <input class="nku-input hs-name" value={s.name} maxlength="100" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="w-5 h-5 hs-enabled" checked={s.enabled} />
+              <span class="font-medium">On</span>
+            </label>
+          </div>
+          <label class="block">
+            <span class="block text-sm font-medium mb-1">Code</span>
+            <textarea class="nku-input font-mono text-xs hs-code" rows="5" spellcheck="false" placeholder="<script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX&quot;></script>">{s.code}</textarea>
+          </label>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <fieldset class="space-y-2 text-sm">
+              <legend class="font-medium mb-1">Where on the page</legend>
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="radio" class="mt-0.5 hs-place" value="head" checked={s.placement !== 'body'} />
+                <span>In the header (&lt;head&gt;). Use this unless the tool says otherwise.</span>
+              </label>
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="radio" class="mt-0.5 hs-place" value="body" checked={s.placement === 'body'} />
+                <span>At the end of the page (before &lt;/body&gt;), e.g. Google Tag Manager's &lt;noscript&gt; part.</span>
+              </label>
+            </fieldset>
+            <label class="block text-sm">
+              <span class="block font-medium mb-1">Pages <span class="font-normal text-nku-gray-light">(leave empty for every page)</span></span>
+              <textarea class="nku-input font-mono text-xs hs-pages" rows="3" spellcheck="false" placeholder={'/donate\n/news/*'}>{s.pages.join('\n')}</textarea>
+              <span class="block text-xs text-nku-gray-light mt-1">One page address per line. End with /* for every page under it.</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-nku-gray-light">{s.updatedAt && `Last changed ${fmt(s.updatedAt)} by ${s.updatedBy}`}</span>
+            <button type="button" class="nku-btn nku-btn-ghost hs-remove">Remove</button>
+          </div>
+        </fieldset>
+      ))}
+    </div>
+    <div class="flex flex-wrap gap-3 items-center">
+      <button type="button" id="hs-add" class="nku-btn nku-btn-ghost">Add a script</button>
+      <button type="submit" class="nku-btn">Save scripts</button>
+      <span class="text-xs text-nku-gray-light">Changes go live on the site as soon as you save.</span>
+    </div>
+  </form>
+
+  <details class="nku-card mt-8 text-sm">
+    <summary class="cursor-pointer font-medium">Page addresses on this site</summary>
+    <ul class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1 font-mono text-xs">
+      {SITE_PAGES.map((p) => <li>{p.path} <span class="font-sans text-nku-gray-light">({p.label})</span></li>)}
+    </ul>
+  </details>
+</AdminLayout>
