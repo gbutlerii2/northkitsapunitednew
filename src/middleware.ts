@@ -64,6 +64,8 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
 
   const type = res.headers.get('content-type') || '';
   if (type.includes('text/html')) {
+    // Header scripts sit before <meta charset>, so say UTF-8 in the header too.
+    if (!/charset=/i.test(type)) setHeader(res, 'Content-Type', 'text/html; charset=utf-8');
     // Logged-in editors and visitors get separate cache entries.
     setHeader(res, 'Netlify-Vary', `cookie=${SESSION_COOKIE}`);
     if (session) {

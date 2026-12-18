@@ -57,6 +57,7 @@ const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.co
 <!doctype html>
 <html lang="en" data-tracker-api={trackerApi} data-send-tracker={sendTracker ? "1" : "0"} data-zeffy-card={formSettings.zeffyCardUrl || undefined} data-zeffy-eft={formSettings.zeffyEftUrl || undefined} data-zeffy={formSettings.zeffyEnabled === false ? "off" : undefined} data-zeffy-flow={formSettings.zeffyEnabled !== false && formSettings.zeffyFlow === 'direct' ? "direct" : undefined}>
   <head>
+    {extra.head && <Fragment set:html={extra.head} />}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/nku_icon.svg" />
@@ -69,7 +70,6 @@ const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.co
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
     <title>{fullTitle}</title>
-    {extra.head && <Fragment set:html={extra.head} />}
   </head>
   <body class="page">
     <SiteHeader current={current} />

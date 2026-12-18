@@ -694,7 +694,7 @@ export async function headScriptsFor(pathname: string): Promise<{ head: string; 
   try {
     const list = (await listHeadScripts()).filter((s) => s.enabled && s.code.trim() && pageMatches(s.pages || [], pathname));
     const join = (where: 'head' | 'body') =>
-      list.filter((s) => (s.placement || 'head') === where).map((s) => `<!-- ${s.name.replace(/--/g, '- -')} -->\n${s.code}`).join('\n');
+      list.filter((s) => (s.placement || 'head') === where).map((s) => s.code).join('\n');
     return { head: join('head'), body: join('body') };
   } catch {
     return { head: '', body: '' };
