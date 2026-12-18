@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { readSession, SESSION_COOKIE } from './lib/auth';
-import { CACHE_TAG } from './lib/content';
+import { applyImageInfo, CACHE_TAG, getImageInfo } from './lib/content';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -21,6 +21,20 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
+
+async function withImageInfo(res: Response, origin: string): Promise<Response> {
+  let info;
+  try {
+    info = await getImageInfo();
+  } catch {
+    return res; // storage unreachable: show the page as built
+  }
+  if (!Object.keys(info).length) return res;
+  const html = applyImageInfo(await res.text(), info, origin);
+  const headers = new Headers(res.headers);
+  headers.delete('content-length');
+  return new Response(html, { status: res.status, statusText: res.statusText, headers });
+}
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const { pathname } = ctx.url;
@@ -53,7 +67,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     return ctx.redirect('/admin-panel?next=' + encodeURIComponent(pathname + ctx.url.search), 302);
   }
 
-  const res = await next();
+  let res = await next();
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) setHeader(res, name, value);
 
   if (isAdminApi || isAdminPage || isFormApi) {
@@ -63,6 +77,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   }
 
   const type = res.headers.get('content-type') || '';
+  if (type.includes('text/html') && method === 'GET' && res.status === 200) {
+    // Admin > Images: put each picture's saved description (alt) and title on every page that shows it.
+    res = await withImageInfo(res, ctx.url.origin);
+  }
   if (type.includes('text/html')) {
     // Header scripts sit before <meta charset>, so say UTF-8 in the header too.
     if (!/charset=/i.test(type)) setHeader(res, 'Content-Type', 'text/html; charset=utf-8');

@@ -113,7 +113,8 @@ The handle stays in place while you move the mouse over to it, so you have time 
 - **Replace a picture:** drag a photo from your computer onto it, or click it and choose **Replace…**.
 - **Add a picture:** drag a photo onto a paragraph (it goes after that paragraph) or onto a *Photo to come* box (it fills the box).
 - **Size:** click the picture and choose **S**, **M**, **L** or **Full**.
-- **Description:** click the picture and choose **Description**. Type what the picture shows, for visitors who use screen readers. Every picture should have one.
+- **Description:** click the picture and choose **Description**. Type what the picture shows, and if you like a short **Title**, then click **Save**. Search engines such as Google read the description, and so do screen readers. It is saved straight away (no need to click the page's Save) and applies wherever that picture is used on the site.
+- When you add or replace a picture, a box asks for its description and title before it uploads.
 - **Remove:** click the picture and choose **Delete**.
 - **Logo cards:** click the **[Logo]** box (or drop an image onto it) to add the logo.
 
@@ -202,13 +203,17 @@ The News list shows every post with its date and a **Live** or **Draft** label.
 
 ## 5. Images
 
-**Images** is the site's picture library: everything uploaded through the admin panel is stored here.
+**Images** lists every picture on the website, with the pages it appears on, plus everything uploaded through the admin panel. Here you set each picture's search information.
 
 ![Images library](/admin-assets/guide/images.webp)
 
-- **Upload:** drag photos onto the box at the top, or click the box to choose files. JPG, PNG, GIF and WebP are accepted, and large photos are shrunk automatically, so you can upload straight from a phone or camera.
-- **Copy link:** copies the picture's web address, to paste somewhere else (for example an email or a News post link).
-- **Delete:** removes the picture after you confirm. Any page or post still using it will show a broken image, so check first.
+- **Upload:** drag photos onto the box at the top, or click the box to choose files. A box asks you to describe each photo before it uploads. JPG, PNG, GIF and WebP are accepted, and large photos are shrunk automatically, so you can upload straight from a phone or camera.
+- **Description (alt text):** a plain sentence saying what the picture shows, for example "Aerial view of the Bond Road site looking north". Google and other search engines use it to understand and list the picture, and screen readers read it aloud. Pictures without one are marked **No description**; tick **Only show pictures with no description** to find them.
+- **Title (optional):** a short name that shows when a visitor rests the mouse on the picture.
+- **Save:** saves that picture's description and title. It changes the picture everywhere it is used on the site, at once. Empty both boxes and save to go back to the text the page had before.
+- Pictures marked **Decorative** are shapes and backgrounds that are left without a description on purpose.
+- **Copy link** (uploaded pictures only): copies the picture's web address, to paste somewhere else (for example an email or a News post link).
+- **Delete** (uploaded pictures only): removes the picture after you confirm. Any page or post still using it will show a broken image, so check first.
 
 You do not have to upload here before editing. Dropping a photo onto a page or into a News post uploads it to this library automatically.
 

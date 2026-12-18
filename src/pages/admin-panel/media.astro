@@ -1,14 +1,29 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { MAX_IMAGE_ALT, MAX_IMAGE_TITLE } from '../../lib/content';
+import { SITE_PAGES } from '../../lib/site-pages.mjs';
+
+// Pages scanned for pictures. The News tab of Materials shows every News post and its pictures.
+const pages = [...SITE_PAGES, { path: '/materials?view=news', label: 'News' }];
 ---
 
 <AdminLayout title="Images" active="media">
   <div id="media-drop" class="nku-drop mb-6" tabindex="0" role="button" aria-label="Drop images here or click to choose">
     <p class="font-medium">Drag photos here to upload, or click to choose</p>
-    <p class="text-xs text-nku-gray-light mt-1">JPG, PNG, GIF or WebP. Large photos are resized automatically.</p>
+    <p class="text-xs text-nku-gray-light mt-1">JPG, PNG, GIF or WebP. Large photos are resized automatically. You'll be asked to describe each one.</p>
   </div>
-  <p class="text-sm mb-4">Images you upload can be used in news posts and dropped into pages. Click <strong>Copy link</strong> to paste an image address somewhere else.</p>
-  <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-    <p class="text-sm text-nku-gray-light col-span-full">Loading&hellip;</p>
+  <div class="nku-card mb-6 text-sm space-y-2">
+    <p><strong>Description and title for search engines.</strong> Every picture on the site is listed below, with the pages it's on. The <strong>Description</strong> (alt text) tells Google and other search engines what the picture shows, and is read aloud to people who can't see it. Write a plain sentence, for example "Aerial view of the Bond Road site looking north". The <strong>Title</strong> is optional and shows when a visitor rests the mouse on the picture.</p>
+    <p>A change here applies to that picture everywhere it is used, as soon as you click <strong>Save</strong>. Leave both boxes empty and save to go back to the page's own text.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <label class="text-sm flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" id="media-missing" class="w-4 h-4" />
+      Only show pictures with no description
+    </label>
+    <span id="media-summary" class="text-sm text-nku-gray-light" aria-live="polite"></span>
+  </div>
+  <div id="media-grid" class="nku-media-list" data-pages={JSON.stringify(pages)} data-max-alt={MAX_IMAGE_ALT} data-max-title={MAX_IMAGE_TITLE}>
+    <p class="text-sm text-nku-gray-light">Finding the pictures on every page&hellip;</p>
   </div>
 </AdminLayout>

@@ -368,6 +368,88 @@ export function validUploadKey(key: string): boolean {
 export async function deleteUpload(key: string): Promise<void> {
   if (!validUploadKey(key)) return;
   await store('media').delete(key);
+  await deleteImageInfo(`/uploads/${key}`).catch(() => {});
+}
+
+// ---------- image search info (alt text and title) ----------
+// Admin > Images sets the description (alt text) and title of each picture by its address.
+// They are applied to every <img> with that address on every public page (see src/middleware.ts),
+// so one change covers the header banner, page photos, logos and News pictures alike.
+
+const IMAGE_INFO_KEY = 'settings:image-info';
+export const MAX_IMAGE_ALT = 300;
+export const MAX_IMAGE_TITLE = 200;
+
+export interface ImageInfo {
+  alt: string;
+  title: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+/** The address an image is known by: a site path such as /images/site/x.jpg, or a full https address for other sites. */
+export function normalizeImageSrc(src: string, base = 'https://nku.local'): string {
+  const raw = String(src || '').trim();
+  if (!raw || /^(data|blob):/i.test(raw)) return '';
+  try {
+    const u = new URL(raw, base);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    const local = u.origin === new URL(base).origin;
+    return local ? decodeURI(u.pathname) : u.origin + decodeURI(u.pathname);
+  } catch {
+    return '';
+  }
+}
+
+export async function getImageInfo(): Promise<Record<string, ImageInfo>> {
+  const rec = await store('content').getJSON<Record<string, ImageInfo>>(IMAGE_INFO_KEY);
+  return rec && typeof rec === 'object' ? rec : {};
+}
+
+const clip = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+export async function saveImageInfo(src: string, input: { alt?: unknown; title?: unknown }, by: string): Promise<ImageInfo | null> {
+  const key = normalizeImageSrc(src);
+  if (!key) throw new Error('Bad image address.');
+  const all = await getImageInfo();
+  const alt = clip(input.alt, MAX_IMAGE_ALT);
+  const title = clip(input.title, MAX_IMAGE_TITLE);
+  if (!alt && !title) delete all[key];
+  else all[key] = { alt, title, updatedAt: new Date().toISOString(), updatedBy: by };
+  await store('content').setJSON(IMAGE_INFO_KEY, all);
+  await purgePages();
+  return all[key] || null;
+}
+
+export async function deleteImageInfo(src: string): Promise<void> {
+  const key = normalizeImageSrc(src);
+  const all = await getImageInfo();
+  if (!key || !all[key]) return;
+  delete all[key];
+  await store('content').setJSON(IMAGE_INFO_KEY, all);
+}
+
+const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Sets alt and title on each <img> whose address has saved info. Other tags are left exactly as they are. */
+export function applyImageInfo(html: string, info: Record<string, ImageInfo>, base?: string): string {
+  if (!Object.keys(info).length) return html;
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const m = tag.match(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (!m) return tag;
+    const src = (m[1] ?? m[2] ?? m[3] ?? '').replace(/&amp;/g, '&');
+    const rec = info[normalizeImageSrc(src, base)];
+    if (!rec) return tag;
+    let out = tag;
+    const setAttr = (name: string, value: string) => {
+      const re = new RegExp(`\\s${name}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)`, 'i');
+      const attr = ` ${name}="${escAttr(value)}"`;
+      out = re.test(out) ? out.replace(re, attr) : out.replace(/^<img\b/i, '<img' + attr);
+    };
+    if (rec.alt) setAttr('alt', rec.alt);
+    if (rec.title) setAttr('title', rec.title);
+    return out;
+  });
 }
 
 // ---------- form notification emails ----------
