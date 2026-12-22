@@ -25,7 +25,7 @@ The import `nku:platform` is pointed at `src/lib/platform/netlify.ts` or `src/li
 - **Passwords:** Cloudflare allows at most 100,000 PBKDF2 rounds, so `npm run hash-password` and the admin now use 100,000. Accounts saved earlier with 210,000 rounds still log in on Netlify and are re-saved at 100,000 on that login. A hash made with the old script won't work on Cloudflare: make a new one.
 - Netlify-only headers (`Netlify-CDN-Cache-Control`, `Netlify-Vary`, `Netlify-Cache-Tag`) are ignored on Cloudflare. Security headers are added in `src/middleware.ts` so pages get them on both hosts.
 
-## Publishing: stage (`main`) then production (`live`)
+## Publishing: stage (`stage` branch) then production (`live`)
 
 Everything runs on one Cloudflare Worker, `nku-web`, built from NKU's repo `nku-rotaryknk/nku-web` (this code moves there at go-live, step 0 of `docs/GO-LIVE.md`):
 
