@@ -7,6 +7,10 @@
   "compatibility_date": "2026-11-16",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "main": "@astrojs/cloudflare/entrypoints/server",
+  // Keep the workers.dev address and version URLs on (the stage site and the
+  // testers use workers.dev addresses), so a deploy never switches them off.
+  "workers_dev": true,
+  "preview_urls": true,
   // Page edits, News posts, uploaded images, users and settings.
   "r2_buckets": [{ "binding": "NKU_DATA", "bucket_name": "nku-site-data" }],
   // Stage site: Cloudflare Previews (every branch except "live", so main too) use
