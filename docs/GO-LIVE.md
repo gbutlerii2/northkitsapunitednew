@@ -1,6 +1,6 @@
 # Go-live checklist: Netlify → Cloudflare stage → Cloudflare production
 
-Everything ends up on one Cloudflare Worker, `nku-web`, built from this repo (`gbutlerii2/northkitsapunitednew`):
+Everything ends up on one Cloudflare Worker, `nku-web`, built from NKU's own repo, **`nku-rotaryknk/nku-web`** (Gerry's choice, Dec 22: the organization owns it, not a person). This code is written in `gbutlerii2/northkitsapunitednew` until step 0 and moved into `nku-web` there; after that all work happens in `nku-web`:
 
 | | Branch | Address | Storage (R2) |
 |---|---|---|---|
@@ -11,7 +11,16 @@ Day-to-day flow once this is done: Claude opens a PR → Gerry merges it into `m
 
 Netlify is retired at the end (step 7). Until then it keeps running, because its storage holds the current admin content (page edits, News, images, accounts, settings, form submissions) that gets copied over.
 
-The old site keeps running from its own Cloudflare Pages project (built from `nku-rotaryknk/nku-web`) until step 6. Nothing before step 6 changes what visitors see on www.northkitsapunited.com.
+The old site keeps running from its own Cloudflare Pages project (`nku-web.pages.dev`, which today builds from `nku-web`'s `main`) until step 6. **That project must stop building before the new code lands in `nku-web`** (step 0), or the push would rebuild the live site from the new code. Nothing before step 6 changes what visitors see on www.northkitsapunited.com.
+
+## 0. Move the code into `nku-rotaryknk/nku-web`
+
+- [ ] **Access (Gerry):** give Claude push access to `nku-rotaryknk/nku-web`: install the Claude GitHub App on the `nku-rotaryknk` organization with access to `nku-web` (an organization owner may have to approve it), and add the repo to the project.
+- [ ] **Stop the old Pages project from building (Gerry):** Cloudflare → Workers & Pages → the Pages project `nku-web` → Settings → Builds → Branch control: turn **off** automatic production deployments and set preview deployments to **None**. The live site keeps serving its last deployment, untouched. (Check that no other branch is set to build previews.)
+- [ ] **Claude:** tag `nku-web`'s current `main` as `pre-new-site` (the old site, always restorable), then merge this repo's `main` into a branch, keeping both histories, so its files match the new site exactly. Open a PR into `nku-web`'s `main`; Gerry merges it (a merge, not a force push).
+- [ ] **Claude:** create `live` from `main` in `nku-web`.
+- [ ] From here on, PRs go to `nku-web`. `northkitsapunitednew` is archived (read-only) once Netlify is retired.
+
 
 ## 1. Prepare Netlify for the copy
 
@@ -22,9 +31,9 @@ The old site keeps running from its own Cloudflare Pages project (built from `nk
 ## 2. Set up Cloudflare (nku@rotaryknk.org's account)
 
 - [ ] **R2** → turn it on (Cloudflare may ask for a payment card; the site fits in the free tier). Then create two buckets: `nku-site-data-stage` and `nku-site-data` (Claude can create them once R2 is on).
-- [ ] **Workers & Pages → Create → Import a repository** → connect GitHub. Install Cloudflare's GitHub app on the **`gbutlerii2`** account with access to `northkitsapunitednew`, then pick that repo.
+- [ ] **Workers & Pages → Create → Import a repository** → connect GitHub. Pick `nku-rotaryknk/nku-web`. Cloudflare's GitHub app is already on the `nku-rotaryknk` organization (the old Pages project uses it); if the repo isn't listed, an organization owner adds it to the app's repository access.
   - Worker name: **`nku-web`** (must match `wrangler.jsonc`)
-  - Production branch: **`live`** (create it first: Claude makes it from `main`)
+  - Production branch: **`live`** (made in step 0)
   - Build command: `npm run build`
   - Deploy command: `npx wrangler deploy`
   - Build variable: `NODE_VERSION` = `22`
@@ -68,7 +77,7 @@ The old site keeps running from its own Cloudflare Pages project (built from `nk
 
 ## 7. Retire Netlify
 
-- [ ] After production has run for a week or two without problems, Gerry deletes (or disconnects) the Netlify site `northkitsapunitednew`. Its content was copied in step 3.
+- [ ] After production has run for a week or two without problems, Gerry deletes (or disconnects) the Netlify site `northkitsapunitednew`, deletes the old Pages project, and archives the GitHub repo `gbutlerii2/northkitsapunitednew`. Its content was copied in step 3.
 - [ ] Claude removes the Netlify code: `@astrojs/netlify`, `netlify.toml`, `src/lib/platform/netlify.ts`, nodemailer, and the Netlify parts of the docs. Local development then runs with `wrangler dev`.
 - [ ] Remove the Netlify and production `workers.dev` addresses from the Tracker's `API_ALLOWED_ORIGINS` if no longer needed. (The NKU Tracker itself is a separate app and stays where it is.)
 
@@ -76,4 +85,4 @@ The old site keeps running from its own Cloudflare Pages project (built from `nk
 
 - **Rolling back:** keep the old Pages project for a week or two. To roll back, move the domain back to it.
 - **Real content is edited on production.** Stage has its own copy for testing. To refresh stage with production's content, run Copy content on the stage admin with `https://www.northkitsapunited.com` as the source.
-- `nku-rotaryknk/nku-web` is kept as an archive of the old site. Nothing is pushed to it.
+- The old site's code stays in `nku-web`'s history under the tag `pre-new-site`. Once the old Pages project is deleted, nothing builds from it.
