@@ -4,7 +4,7 @@ Everything ends up on one Cloudflare Worker, `nku-web`, built from this repo, **
 
 | | Branch | Address | Storage (R2) |
 |---|---|---|---|
-| **Stage** (testing) | `main` | `main-nku-web.<account>.workers.dev` (a Cloudflare Preview) | `nku-site-data-stage` |
+| **Stage** (testing) | `main` | `main-nku-web.nku-e90.workers.dev` (a Cloudflare Preview) | `nku-site-data-stage` |
 | **Production** | `live` | www.northkitsapunited.com (after step 6) | `nku-site-data` |
 
 Day-to-day flow once this is done: Claude opens a PR → Gerry merges it into `main` → stage updates by itself → Gerry checks stage → a PR from `main` to `live` → Gerry merges it → production updates. Pull requests also get their own Preview address (sharing the stage storage).
@@ -34,12 +34,12 @@ The old site keeps running from its own Cloudflare Pages project (`nku-web.pages
   - Build variable: `NODE_VERSION` = `22`
   - **Preview builds: on** (this is the stage site). Preview command: `npx wrangler preview`.
   - The build detects Cloudflare by itself. `wrangler.jsonc` already points Previews at the stage bucket.
-- [ ] Secrets, type Secret, **twice**: once for production (Worker → Settings → Variables and Secrets) and once for Previews (Worker → Settings → Previews). Same names both times:
+- [ ] Secrets, type Secret, **twice**, both under Worker → Settings → **Variables and secrets**: once with the **Production** toggle and once with the **Previews Base** toggle (secrets aren't imported from production; type them again). Same names both times:
   - `ADMIN_EMAIL`: the first admin's email
   - `ADMIN_PASSWORD_HASH`: a new hash from `npm run hash-password` (hashes made before Nov 18, 2026 won't work on Cloudflare)
   - `SESSION_SECRET`: the Netlify value (step 1)
   - `TRANSFER_TOKEN`: the Netlify value (step 1)
-- [ ] Push to `main` (or retry its latest build) so stage builds with its secrets, and retry the `live` build. Find the stage address under the Worker's **Previews** (the one for `main`).
+- [ ] Previews Base secrets reach only Previews created **after** they're saved. If the `main` Preview already exists (it does once any `main` build has run), delete it under the Worker's **Previews** and retry the latest `main` build, so it's made again with the secrets. Its content is safe: it lives in the `nku-site-data-stage` bucket, not in the Preview. (Or set them on the existing Preview: `npx wrangler preview secret put NAME --name main`.) Retry the `live` build too. The stage address is the `main` Preview's.
 - [ ] **NKU Tracker:** add the stage address and the production `nku-web.<account>.workers.dev` address to `API_ALLOWED_ORIGINS` on the nku-tracker Netlify project (comma-separated). www.northkitsapunited.com is already allowed.
 
 ## 3. Copy Netlify into stage
