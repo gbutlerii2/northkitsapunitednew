@@ -48,7 +48,7 @@ Once a page has been edited in the admin, the saved version is shown instead of 
 - Image search info (Admin > Images, the editor's picture **Description** button and the upload box): `settings:image-info` in `nku-content`, a map from image address (`/images/...`, `/uploads/...`, or a full address for other sites) to `{ alt, title }`. `src/middleware.ts` sets those `alt`/`title` attributes on every matching `<img>` in public HTML pages, so one entry covers every page that shows the picture, edited regions included. Saving purges the page cache. The Images page finds pictures by reading each page in `SITE_PAGES` (plus the News tab) in the browser.
 - Accounts: `nku-users`. Passwords are PBKDF2-SHA256 hashes (210,000 rounds). Logins are locked for 15 minutes after 8 failures. The login cookie is HttpOnly, SameSite=Lax, signed with `SESSION_SECRET`, and lasts 8 hours. Admin API calls must come from the same site.
 
-> Production runs on Cloudflare, where data is in the R2 bucket `nku-site-data` instead of Netlify Blobs. See `docs/HOSTING.md`.
+> Production runs on Cloudflare, where data is in the R2 bucket `nku-site-data` instead of Netlify Blobs. See `docs/HOSTING.md`. Admin → Copy content moves the admin content between the two sites (`docs/GO-LIVE.md`).
 
 ## Setup on Netlify
 
