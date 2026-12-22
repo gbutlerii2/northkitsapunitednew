@@ -61,7 +61,7 @@ The old site keeps running from its own Cloudflare Pages project (built from `nk
 
 ## 6. Move the domain (only on Gerry's go-ahead)
 
-- [ ] Check that northkitsapunited.com is listed under this Cloudflare account's websites (its DNS is on Cloudflare). If it is still with the old registrar, move the nameservers to Cloudflare first (see docs/nku_plan.md).
+- The domain's DNS is already managed in this Cloudflare account (confirmed by Gerry, Dec 22, 2026), so no nameserver move is needed.
 - [ ] Old Pages project → Custom domains → remove `www.northkitsapunited.com` and `northkitsapunited.com`. Worker → Settings → Domains & Routes → add both.
 - [ ] Check www.northkitsapunited.com: pages, admin login, one form.
 - [ ] Optional: ask Google Search Console to re-read `https://www.northkitsapunited.com/sitemap-index.xml`.

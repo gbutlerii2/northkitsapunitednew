@@ -76,6 +76,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     return res;
   }
 
+  // Cloudflare stage, PR previews and the Worker's own workers.dev address are test copies:
+  // keep them out of search engines. Only the real domain gets indexed.
+  if (ctx.url.hostname.endsWith('.workers.dev')) setHeader(res, 'X-Robots-Tag', 'noindex, nofollow');
+
   const type = res.headers.get('content-type') || '';
   if (type.includes('text/html') && method === 'GET' && res.status === 200) {
     // Admin > Images: put each picture's saved description (alt) and title on every page that shows it.
