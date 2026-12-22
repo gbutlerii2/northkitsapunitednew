@@ -1,6 +1,6 @@
 # Go-live checklist: Netlify → Cloudflare stage → Cloudflare production
 
-Everything ends up on one Cloudflare Worker, `nku-web`, built from this repo after it moves to NKU's GitHub organization: **`nku-rotaryknk/northkitsapunitednew`** (Gerry's choice, Dec 22, so NKU owns it outright). The old `nku-rotaryknk/nku-web` is a fork of someone else's repo, so it is not used for the new site.
+Everything ends up on one Cloudflare Worker, `nku-web`, built from this repo, **`gbutlerii2/northkitsapunitednew`** (Gerry's choice, Dec 22: launch from here, and move the repo to NKU's GitHub organization later if wanted, see "Afterwards"). The old `nku-rotaryknk/nku-web` is a fork of another account's repo and is not used for the new site.
 
 | | Branch | Address | Storage (R2) |
 |---|---|---|---|
@@ -13,12 +13,9 @@ Netlify is retired at the end (step 7). Until then it keeps running, because its
 
 The old site keeps running from its own Cloudflare Pages project (`nku-web.pages.dev`, built from `nku-rotaryknk/nku-web`) until step 6. Nothing here touches that repo or project, so nothing before step 6 changes what visitors see on www.northkitsapunited.com.
 
-## 0. Move this repo to NKU's GitHub organization
+## 0. Create the `live` branch
 
-- [ ] **Gerry:** GitHub → `gbutlerii2/northkitsapunitednew` → Settings → Danger Zone → **Transfer ownership** → `nku-rotaryknk`. An organization owner may have to accept. History, branches, PRs and issues move with it, and the old address redirects to the new one.
-- [ ] **Gerry:** install the Claude GitHub App on `nku-rotaryknk` with access to this repo, and add `nku-rotaryknk/northkitsapunitednew` to the Claude project.
-- [ ] **Gerry (until Netlify is retired):** check that Netlify still deploys after the transfer (Netlify → northkitsapunitednew → Deploys). If not, give Netlify's GitHub app access to the repo on `nku-rotaryknk`, or relink it under Site configuration → Build & deploy → Repository. Netlify only needs to keep serving until step 3's copy is done.
-- [ ] **Claude:** create `live` from `main`.
+- [ ] **Claude:** create `live` from `main` (done Dec 22, 2026).
 
 ## 1. Prepare Netlify for the copy
 
@@ -29,7 +26,7 @@ The old site keeps running from its own Cloudflare Pages project (`nku-web.pages
 ## 2. Set up Cloudflare (nku@rotaryknk.org's account)
 
 - [ ] **R2** → turn it on (Cloudflare may ask for a payment card; the site fits in the free tier). Then create two buckets: `nku-site-data-stage` and `nku-site-data` (Claude can create them once R2 is on).
-- [ ] **Workers & Pages → Create → Import a repository** → connect GitHub. Pick `nku-rotaryknk/northkitsapunitednew`. Cloudflare's GitHub app is already on the `nku-rotaryknk` organization (the old Pages project uses it); if the repo isn't listed, the app only has access to selected repos, so an organization owner adds this one.
+- [ ] **Workers & Pages → Create → Import a repository** → connect GitHub. Pick `gbutlerii2/northkitsapunitednew`. Cloudflare's GitHub app is on the `nku-rotaryknk` organization for the old Pages project, but not yet on Gerry's account: when Cloudflare asks, install it on **`gbutlerii2`** with access to this repo.
   - Worker name: **`nku-web`** (must match `wrangler.jsonc`)
   - Production branch: **`live`** (made in step 0)
   - Build command: `npm run build`
@@ -84,3 +81,4 @@ The old site keeps running from its own Cloudflare Pages project (`nku-web.pages
 - **Rolling back:** keep the old Pages project for a week or two. To roll back, move the domain back to it.
 - **Real content is edited on production.** Stage has its own copy for testing. To refresh stage with production's content, run Copy content on the stage admin with `https://www.northkitsapunited.com` as the source.
 - The old site's code stays in `nku-rotaryknk/nku-web`. Once the old Pages project is deleted, nothing builds from it.
+- **Optional, once the site is settled: move the repo to NKU.** GitHub → this repo → Settings → Transfer ownership → `nku-rotaryknk` (an organization owner may need to accept). History, branches and PRs move, and the old address redirects. Afterwards: install the Claude GitHub App on `nku-rotaryknk`, check the Worker still builds (Worker → Settings → Builds; reconnect the repo if not, which doesn't take the site down), and update the repo name in these docs.
