@@ -5,7 +5,7 @@ import '../styles/site.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import Footer from '../components/Footer.astro';
 import EditableRegion from '../components/EditableRegion.astro';
-import { getFormEmailSettings } from '../lib/content';
+import { getFormEmailSettings, headScriptsFor, DEFAULT_ZEFFY_URL } from '../lib/content';
 
 interface Props {
   title: string;
@@ -38,13 +38,15 @@ const {
 } = Astro.props;
 const admin = Astro.locals.admin;
 // Admin > Forms can switch off sending form submissions to the NKU Tracker.
-let formSettings = { sendToTracker: true, zeffyCardUrl: '', zeffyEftUrl: '', zeffyEnabled: true };
+let formSettings = { sendToTracker: true, zeffyCardUrl: DEFAULT_ZEFFY_URL, zeffyEftUrl: '', zeffyEnabled: true, zeffyFlow: 'form' };
 try {
   formSettings = await getFormEmailSettings();
 } catch {
   /* storage unreachable: keep defaults */
 }
 const sendTracker = formSettings.sendToTracker;
+// Admin > Header scripts: code such as Google Analytics, added exactly as the admin typed it.
+const extra = await headScriptsFor(Astro.url.pathname);
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // " - New" marks the Netlify test site in browser tabs. Production (Cloudflare) shows the plain name.
@@ -55,8 +57,9 @@ const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.co
 ---
 
 <!doctype html>
-<html lang="en" data-tracker-api={trackerApi} data-send-tracker={sendTracker ? "1" : "0"} data-zeffy-card={formSettings.zeffyCardUrl || undefined} data-zeffy-eft={formSettings.zeffyEftUrl || undefined} data-zeffy={formSettings.zeffyEnabled === false ? "off" : undefined}>
+<html lang="en" data-tracker-api={trackerApi} data-send-tracker={sendTracker ? "1" : "0"} data-zeffy-card={formSettings.zeffyCardUrl || undefined} data-zeffy-eft={formSettings.zeffyEftUrl || undefined} data-zeffy={formSettings.zeffyEnabled === false ? "off" : undefined} data-zeffy-flow={formSettings.zeffyEnabled !== false && formSettings.zeffyFlow === 'direct' ? "direct" : undefined}>
   <head>
+    {extra.head && <Fragment set:html={extra.head} />}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/nku_icon.svg" />
@@ -104,5 +107,6 @@ const trackerApi = import.meta.env.PUBLIC_TRACKER_API || 'https://nku-tracker.co
         <script is:inline src="/admin-assets/editor.js"></script>
       </>
     )}
+    {extra.body && <Fragment set:html={extra.body} />}
   </body>
 </html>

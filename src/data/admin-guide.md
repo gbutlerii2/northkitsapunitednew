@@ -10,7 +10,7 @@ This guide walks through every part of the admin panel, in the order a new admin
 - Write and publish News posts
 - Upload and manage images
 - Choose who receives form submissions by email, and set up the account the website sends email from
-- Turn the Zeffy online-payment option on or off on the Donate page
+- Turn the Zeffy online-payment option on or off on the Donate page, and choose whether donors fill in NKU's form first or go straight to Zeffy
 - Add or remove other admins, and change your own password
 - Copy all admin content from the test site to the live site (used once, at go-live)
 
@@ -35,7 +35,7 @@ You log in at the site address followed by **/admin-panel**, using the email and
 
 1. Open https://www.northkitsapunited.com/admin-panel (or the test site address).
 2. Type your **Email** and **Password**, then click **Log in**.
-3. The first time, a yellow box says *Please change your password*. Click **Change it now** and follow section 7. Do this before anything else.
+3. The first time, a yellow box says *Please change your password*. Click **Change it now** and follow section 8. Do this before anything else.
 
 ![The admin login page](/admin-assets/guide/01-login.webp)
 
@@ -113,7 +113,8 @@ The handle stays in place while you move the mouse over to it, so you have time 
 - **Replace a picture:** drag a photo from your computer onto it, or click it and choose **Replace…**.
 - **Add a picture:** drag a photo onto a paragraph (it goes after that paragraph) or onto a *Photo to come* box (it fills the box).
 - **Size:** click the picture and choose **S**, **M**, **L** or **Full**.
-- **Description:** click the picture and choose **Description**. Type what the picture shows, for visitors who use screen readers. Every picture should have one.
+- **Description:** click the picture and choose **Description**. Type what the picture shows, and if you like a short **Title**, then click **Save**. Search engines such as Google read the description, and so do screen readers. It is saved straight away (no need to click the page's Save) and applies wherever that picture is used on the site.
+- When you add or replace a picture, a box asks for its description and title before it uploads.
 - **Remove:** click the picture and choose **Delete**.
 - **Logo cards:** click the **[Logo]** box (or drop an image onto it) to add the logo.
 
@@ -202,13 +203,17 @@ The News list shows every post with its date and a **Live** or **Draft** label.
 
 ## 5. Images
 
-**Images** is the site's picture library: everything uploaded through the admin panel is stored here.
+**Images** lists every picture on the website, with the pages it appears on, plus everything uploaded through the admin panel. Here you set each picture's search information.
 
 ![Images library](/admin-assets/guide/images.webp)
 
-- **Upload:** drag photos onto the box at the top, or click the box to choose files. JPG, PNG, GIF and WebP are accepted, and large photos are shrunk automatically, so you can upload straight from a phone or camera.
-- **Copy link:** copies the picture's web address, to paste somewhere else (for example an email or a News post link).
-- **Delete:** removes the picture after you confirm. Any page or post still using it will show a broken image, so check first.
+- **Upload:** drag photos onto the box at the top, or click the box to choose files. A box asks you to describe each photo before it uploads. JPG, PNG, GIF and WebP are accepted, and large photos are shrunk automatically, so you can upload straight from a phone or camera.
+- **Description (alt text):** a plain sentence saying what the picture shows, for example "Aerial view of the Bond Road site looking north". Google and other search engines use it to understand and list the picture, and screen readers read it aloud. Pictures without one are marked **No description**; tick **Only show pictures with no description** to find them.
+- **Title (optional):** a short name that shows when a visitor rests the mouse on the picture.
+- **Save:** saves that picture's description and title. It changes the picture everywhere it is used on the site, at once. Empty both boxes and save to go back to the text the page had before.
+- Pictures marked **Decorative** are shapes and backgrounds that are left without a description on purpose.
+- **Copy link** (uploaded pictures only): copies the picture's web address, to paste somewhere else (for example an email or a News post link).
+- **Delete** (uploaded pictures only): removes the picture after you confirm. Any page or post still using it will show a broken image, so check first.
 
 You do not have to upload here before editing. Dropping a photo onto a page or into a News post uploads it to this library automatically.
 
@@ -243,31 +248,35 @@ The password is stored encrypted and is never shown again, even to admins. To ch
 
 **Zeffy (online giving)**
 
-Zeffy is the free online payment service donors can use from the **Donate Now** form on the Donate page.
+Zeffy is the free online payment service donors use from the **Donate Now** button on the Donate page. Card and bank details are handled by Zeffy and its processor, Stripe; this website never sees them.
 
 - **Use Zeffy for "Donate Now"** (on by default) is the first item in the Zeffy card. It decides whether donors pay online through Zeffy or are contacted by NKU about payment. Click the page's **Save** button after changing it.
-    - **On:** after filling in the Donate Now form, the donor is sent to Zeffy to pay by card or bank transfer.
+    - **On:** Donate Now works the way you pick in the next setting.
     - **Off:** the Donate Now form has no Zeffy buttons and does not mention Zeffy. It has one green **Send** button, and tells the donor the form goes to the North Kitsap United team and someone will contact them about payment, like the other Donate forms. After sending, the donor sees a thank-you message and stays on the site. The Pledge form's payment choice "Card or bank transfer (EFT) through Zeffy, monthly or quarterly" also changes to "Cash or bank transfer, monthly or quarterly". The save message adds *Zeffy is off: Donate Now shows a Send button.*
-- **Zeffy link for card** and **Zeffy link for bank transfer (EFT):** paste the public web addresses of NKU's Zeffy donation forms. If only one is filled in, it is used for both. No Zeffy password is needed. The links are kept while Zeffy is off, ready for when you turn it back on.
-- With Zeffy on and no links set, a yellow *No Zeffy links yet* note appears. The Tracker's own Zeffy links are then used if the Tracker is on; if the Tracker is off too, donors are told online giving isn't available yet.
+- **When a donor clicks "Donate Now"** (only matters while Zeffy is on). Pick one and click **Save**:
+    - **Our form first, then Zeffy** (the default): the donor fills in NKU's short form (name, email, phone, address, amount, how often, how they'd like to be listed). They click **Continue to Zeffy to pay**. The form is sent to NKU like any other form (email copy and the Recent list below), then NKU's Zeffy donation form opens in a popup over the Donate page. The **amount, first and last name and email** they typed are already filled in on the Zeffy form. **How often** can't be passed to Zeffy, so a monthly or quarterly donor picks that again on the Zeffy form.
+    - **Zeffy form only:** the Zeffy form opens in the popup as soon as the donor clicks Donate Now. NKU's form is skipped, so **the site sends no email and nothing appears in Recent**; the gift is only in Zeffy. To be told about these gifts, turn on new-donation notifications in your Zeffy account (sign in at zeffy.com) and send them to nku@rotaryknk.org.
+- The Zeffy popup has a green bar across the top with a **Close ✕** button. It also closes with a click outside it or the Esc key (and with Zeffy's own X, when Zeffy shows one). The donor stays on the Donate page.
+- **Zeffy link for card** and **Zeffy link for bank transfer (EFT):** NKU's Zeffy form, https://www.zeffy.com/embed/donation-form/nku?modal=true, is already filled in as the card link and is used for both, since that one Zeffy form takes card and bank transfer. Leave the bank transfer (EFT) box blank: it then uses the card link. Whether donors see a bank transfer choice is set in your Zeffy account, not here. You only need to change these if NKU makes a different Zeffy form. If only one box is filled in, it is used for both; if both are emptied, NKU's form above is used again. A link that contains `/embed/` opens as a popup on the Donate page; any other Zeffy link opens as its own page. No Zeffy password is needed. The links are kept while Zeffy is off, ready for when you turn it back on.
+- **Preview sites:** a test copy of a change has an address starting with *deploy-preview-* (for example deploy-preview-25--northkitsapunitednew.netlify.app). There, Zeffy is always on and a blue note in this card says so. Previews share their settings with the main test site (northkitsapunitednew.netlify.app), so anything else you save on a preview's Admin page changes the main test site too; only the on/off switch is left alone.
 
-The Zeffy card with the switch on:
+The Zeffy card in Admin (older picture: the **When a donor clicks "Donate Now"** choice now sits under the switch, and NKU's Zeffy link is filled in):
 
 ![Zeffy card, Use Zeffy on](/admin-assets/guide/zeffy-on.webp)
 
-And with it off (the *No Zeffy links yet* note goes away):
+What donors see with **Our form first, then Zeffy**. NKU's form, with one **Continue to Zeffy to pay** button:
 
-![Zeffy card, Use Zeffy off](/admin-assets/guide/zeffy-off.webp)
+![Donate Now form, Continue to Zeffy to pay](/admin-assets/guide/donate-now-zeffy-on.webp)
 
-What donors see in the Donate Now form with Zeffy **on** (left) and **off** (right):
+Then the Zeffy form opens over the page, with the donor's name and amount already in:
 
-<div class="guide-pair">
+![Zeffy form popup, filled in](/admin-assets/guide/zeffy-popup-prefilled.webp)
 
-![Donate Now with Zeffy on](/admin-assets/guide/donate-now-zeffy-on.webp)
+With **Zeffy form only**, donors go straight to that Zeffy popup (empty, for them to fill in).
+
+With Zeffy **off**, Donate Now shows a Send button instead:
 
 ![Donate Now with Zeffy off, Send button](/admin-assets/guide/donate-now-zeffy-off.webp)
-
-</div>
 
 **Who gets the forms**
 
@@ -288,11 +297,38 @@ Type an address (yours is filled in) and click **Send test**. A sample *Pledge* 
 
 **Recent submissions**
 
-The bottom of the page lists the latest form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time, and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+The bottom of the page lists form submissions made through the website (the last 1,000 are kept). Each line shows the form, the person, the time (Pacific), and whether the email went out (*emailed to 2*, *email failed* or *not emailed*). Click a line to see every field. This is your backup: nothing is lost even if email is not working yet.
+
+- **Newest 10:** when you open the page, only the 10 newest submissions show. Long lists scroll inside their own box.
+- **Filter by date:** fill in **From** and **To** and click **Show** to list every submission in that range. For one day, put the same date in both. Leave From empty for "everything up to" a date, or To empty for "everything since". The **Quick ranges** links fill in Today, Last 7 days, Last 30 days or This month for you.
+- **Filter by form:** pick a form (for example *Online Donation* or *Pledge*) in **Form**, on its own or with dates.
+- The line above the list says how many match. **Clear filter** goes back to the newest 10.
+- **Export to spreadsheet (CSV):** downloads a file that opens in Excel or Google Sheets, one row per submission, with the date, time, form, every field, the page it came from and who it was emailed to. With a filter on, it saves exactly what the filter shows; with no filter, it saves all kept submissions (up to 1,000), not only the 10 on screen.
+
+The picture below is from before the filter and export were added; the list itself looks the same.
 
 ![Recent submissions, one opened](/admin-assets/guide/recent.webp)
 
-## 7. Users & password
+## 7. Header scripts
+
+**Header scripts** is for code that outside tools ask you to add "to the `<head>` of every page", such as Google Analytics, Google Tag Manager, a Meta (Facebook) Pixel or a Google Search Console verification tag.
+
+**Add a script**
+
+1. Click **Add a script**.
+2. Give it a **Name** you will recognise, such as *Google Analytics*. Visitors never see it.
+3. Paste the tool's code into **Code** exactly as the tool gives it, including the `<script>` tags.
+4. **Where on the page:** leave it on *In the header* unless the tool says otherwise. Google Tag Manager gives two parts: the `<script>` part goes *In the header*, and the `<noscript>` part goes in a second script set to *At the end of the page*.
+5. **Pages:** leave it empty for every page. To use it on some pages only, type one page address per line, such as `/donate`. End an address with `/*` to cover every page under it, such as `/news/*`. **Page addresses on this site** at the bottom lists them.
+6. Click **Save scripts**. The site is updated straight away.
+
+**Turn a script off or remove it**
+
+Untick **On** to stop using a script but keep its code, or click **Remove** to delete it. Then click **Save scripts**.
+
+Only paste code from a service you trust: it runs in every visitor's browser exactly as written. If the site looks or behaves wrong after you save, untick **On** for the newest script and save again. Scripts are never added to the admin panel's own pages, so you can always get back in to fix them.
+
+## 8. Users & password
 
 **Users & password** is where you change your own password and decide who else can log in. Every admin has the same powers, so only add people you trust.
 
@@ -318,7 +354,7 @@ Click **Remove** beside their email and confirm. They can no longer log in. You 
 
 There is no "forgot password" email. Another admin removes the person and adds them again with a new starting password. If no admin can log in at all, ask the web developer to reset the first admin account.
 
-## 8. Copy content (go-live)
+## 9. Copy content (go-live)
 
 **Copy content** copies everything made in the admin panel from one copy of the site into the one you are logged in to. It is used at go-live to bring the test site's work onto the live site, and afterwards to refresh the test site with live content.
 
@@ -339,11 +375,11 @@ If it stops partway, nothing already copied is lost. Click the button again to f
 
 The full go-live order (which the web developer follows) is in the GO-LIVE checklist in the site's code repository.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| I can't log in | Check the email spelling and Caps Lock. After 8 wrong tries, wait 15 minutes. Still stuck: ask another admin to re-add you (section 7). |
+| I can't log in | Check the email spelling and Caps Lock. After 8 wrong tries, wait 15 minutes. Still stuck: ask another admin to re-add you (section 8). |
 | I don't see the green bar on a page | You are not logged in, or your 8-hour login ran out. Log in at /admin-panel, then reopen the page. |
 | My change isn't showing | Make sure you clicked **Save** and saw *Saved. Your changes are live.* Then refresh the page (Ctrl+F5 on Windows, Cmd+Shift+R on Mac). |
 | I saved a mistake | **History** in the green bar, then **Restore** an earlier version (section 2). |

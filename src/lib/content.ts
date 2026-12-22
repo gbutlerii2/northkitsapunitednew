@@ -368,6 +368,88 @@ export function validUploadKey(key: string): boolean {
 export async function deleteUpload(key: string): Promise<void> {
   if (!validUploadKey(key)) return;
   await store('media').delete(key);
+  await deleteImageInfo(`/uploads/${key}`).catch(() => {});
+}
+
+// ---------- image search info (alt text and title) ----------
+// Admin > Images sets the description (alt text) and title of each picture by its address.
+// They are applied to every <img> with that address on every public page (see src/middleware.ts),
+// so one change covers the header banner, page photos, logos and News pictures alike.
+
+const IMAGE_INFO_KEY = 'settings:image-info';
+export const MAX_IMAGE_ALT = 300;
+export const MAX_IMAGE_TITLE = 200;
+
+export interface ImageInfo {
+  alt: string;
+  title: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+/** The address an image is known by: a site path such as /images/site/x.jpg, or a full https address for other sites. */
+export function normalizeImageSrc(src: string, base = 'https://nku.local'): string {
+  const raw = String(src || '').trim();
+  if (!raw || /^(data|blob):/i.test(raw)) return '';
+  try {
+    const u = new URL(raw, base);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    const local = u.origin === new URL(base).origin;
+    return local ? decodeURI(u.pathname) : u.origin + decodeURI(u.pathname);
+  } catch {
+    return '';
+  }
+}
+
+export async function getImageInfo(): Promise<Record<string, ImageInfo>> {
+  const rec = await store('content').getJSON<Record<string, ImageInfo>>(IMAGE_INFO_KEY);
+  return rec && typeof rec === 'object' ? rec : {};
+}
+
+const clip = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+export async function saveImageInfo(src: string, input: { alt?: unknown; title?: unknown }, by: string): Promise<ImageInfo | null> {
+  const key = normalizeImageSrc(src);
+  if (!key) throw new Error('Bad image address.');
+  const all = await getImageInfo();
+  const alt = clip(input.alt, MAX_IMAGE_ALT);
+  const title = clip(input.title, MAX_IMAGE_TITLE);
+  if (!alt && !title) delete all[key];
+  else all[key] = { alt, title, updatedAt: new Date().toISOString(), updatedBy: by };
+  await store('content').setJSON(IMAGE_INFO_KEY, all);
+  await purgePages();
+  return all[key] || null;
+}
+
+export async function deleteImageInfo(src: string): Promise<void> {
+  const key = normalizeImageSrc(src);
+  const all = await getImageInfo();
+  if (!key || !all[key]) return;
+  delete all[key];
+  await store('content').setJSON(IMAGE_INFO_KEY, all);
+}
+
+const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Sets alt and title on each <img> whose address has saved info. Other tags are left exactly as they are. */
+export function applyImageInfo(html: string, info: Record<string, ImageInfo>, base?: string): string {
+  if (!Object.keys(info).length) return html;
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const m = tag.match(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (!m) return tag;
+    const src = (m[1] ?? m[2] ?? m[3] ?? '').replace(/&amp;/g, '&');
+    const rec = info[normalizeImageSrc(src, base)];
+    if (!rec) return tag;
+    let out = tag;
+    const setAttr = (name: string, value: string) => {
+      const re = new RegExp(`\\s${name}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)`, 'i');
+      const attr = ` ${name}="${escAttr(value)}"`;
+      out = re.test(out) ? out.replace(re, attr) : out.replace(/^<img\b/i, '<img' + attr);
+    };
+    if (rec.alt) setAttr('alt', rec.alt);
+    if (rec.title) setAttr('title', rec.title);
+    return out;
+  });
 }
 
 // ---------- form notification emails ----------
@@ -396,6 +478,11 @@ export interface FormEmailSettings {
   zeffyEftUrl: string;
   /** Donate Now uses Zeffy. When off, the popup has a Send button and NKU contacts the donor about payment. */
   zeffyEnabled: boolean;
+  /** How Donate Now works with Zeffy on: 'form' = NKU's details form first, then the Zeffy form opens;
+   *  'direct' = the Donate Now button opens the Zeffy form straight away. */
+  zeffyFlow: 'form' | 'direct';
+  /** True on Netlify deploy previews, where Zeffy is always on (not saved). */
+  zeffyForcedOn?: boolean;
   updatedAt?: string;
   updatedBy?: string;
 }
@@ -412,15 +499,24 @@ export function parseEmailList(s: string): { valid: string[]; invalid: string[] 
   return { valid, invalid: parts.filter((p) => !EMAIL_RE.test(p)) };
 }
 
+/** NKU's Zeffy donation form (Gerry, 2026-12-15). Used when no link is set in Admin > Forms & emails.
+ *  An /embed/ link opens as a popup on the Donate page; any other Zeffy link opens as its own page. */
+export const DEFAULT_ZEFFY_URL = 'https://www.zeffy.com/embed/donation-form/nku?modal=true';
+
+declare const __NKU_PREVIEW__: boolean;
+const IS_PREVIEW = typeof __NKU_PREVIEW__ === 'boolean' && __NKU_PREVIEW__;
+
 export async function getFormEmailSettings(): Promise<FormEmailSettings> {
   const saved = await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY);
   return {
     defaultTo: saved?.defaultTo ?? '',
     perForm: saved?.perForm ?? {},
     sendToTracker: saved?.sendToTracker ?? true,
-    zeffyCardUrl: saved?.zeffyCardUrl ?? '',
+    zeffyCardUrl: saved?.zeffyCardUrl || DEFAULT_ZEFFY_URL,
     zeffyEftUrl: saved?.zeffyEftUrl ?? '',
-    zeffyEnabled: saved?.zeffyEnabled ?? true,
+    zeffyEnabled: IS_PREVIEW || (saved?.zeffyEnabled ?? true),
+    zeffyFlow: saved?.zeffyFlow === 'direct' ? 'direct' : 'form',
+    zeffyForcedOn: IS_PREVIEW || undefined,
     updatedAt: saved?.updatedAt,
     updatedBy: saved?.updatedBy,
   };
@@ -441,10 +537,11 @@ const httpsUrl = (s: unknown) => {
 };
 
 export async function saveFormEmailSettings(
-  input: { defaultTo?: string; perForm?: Record<string, string>; sendToTracker?: boolean; zeffyCardUrl?: string; zeffyEftUrl?: string; zeffyEnabled?: boolean },
+  input: { defaultTo?: string; perForm?: Record<string, string>; sendToTracker?: boolean; zeffyCardUrl?: string; zeffyEftUrl?: string; zeffyEnabled?: boolean; zeffyFlow?: string },
   by: string,
 ): Promise<FormEmailSettings> {
   const before = await getFormEmailSettings();
+  const rawZeffy = (await store('content').getJSON<FormEmailSettings>(FORM_SETTINGS_KEY))?.zeffyEnabled ?? true;
   const norm = (s: unknown) => parseEmailList(String(s || '')).valid.join('; ');
   const perForm: Record<string, string> = {};
   for (const kind of Object.keys(FORM_KINDS)) {
@@ -457,13 +554,15 @@ export async function saveFormEmailSettings(
     sendToTracker: typeof input.sendToTracker === 'boolean' ? input.sendToTracker : before.sendToTracker,
     zeffyCardUrl: input.zeffyCardUrl === undefined ? before.zeffyCardUrl : httpsUrl(input.zeffyCardUrl),
     zeffyEftUrl: input.zeffyEftUrl === undefined ? before.zeffyEftUrl : httpsUrl(input.zeffyEftUrl),
-    zeffyEnabled: typeof input.zeffyEnabled === 'boolean' ? input.zeffyEnabled : before.zeffyEnabled,
+    // On a preview Zeffy is forced on, so keep the saved switch as it was (it is shared with the live test site).
+    zeffyEnabled: IS_PREVIEW ? rawZeffy : typeof input.zeffyEnabled === 'boolean' ? input.zeffyEnabled : before.zeffyEnabled,
+    zeffyFlow: input.zeffyFlow === 'direct' || input.zeffyFlow === 'form' ? input.zeffyFlow : before.zeffyFlow,
     updatedAt: new Date().toISOString(),
     updatedBy: by,
   };
   await store('content').setJSON(FORM_SETTINGS_KEY, rec);
   // Pages carry the Tracker and Zeffy on/off switches, so refresh the cached copies.
-  if (rec.sendToTracker !== before.sendToTracker || rec.zeffyEnabled !== before.zeffyEnabled || rec.zeffyCardUrl !== before.zeffyCardUrl || rec.zeffyEftUrl !== before.zeffyEftUrl) await purgePages();
+  if (rec.sendToTracker !== before.sendToTracker || rec.zeffyEnabled !== before.zeffyEnabled || rec.zeffyFlow !== before.zeffyFlow || rec.zeffyCardUrl !== before.zeffyCardUrl || rec.zeffyEftUrl !== before.zeffyEftUrl) await purgePages();
   return rec;
 }
 
@@ -541,6 +640,60 @@ export async function listSubmissions(limit = 100): Promise<Submission[]> {
   return (await Promise.all(keys.map((k) => s.getJSON<Submission>(k)))).filter(Boolean) as Submission[];
 }
 
+/** A date (YYYY-MM-DD) in Pacific time, the time zone the admin panel shows. */
+export function pacificDate(iso: string | number | Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+
+export interface SubmissionFilter {
+  /** First day to include, YYYY-MM-DD (Pacific time). */
+  from?: string;
+  /** Last day to include, YYYY-MM-DD (Pacific time). */
+  to?: string;
+  /** Form kind, e.g. 'zeffy'. */
+  kind?: string;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Cleans a filter from query-string values. */
+export function submissionFilter(q: URLSearchParams): SubmissionFilter {
+  const from = q.get('from') || '';
+  const to = q.get('to') || '';
+  const kind = q.get('kind') || '';
+  return {
+    from: DAY_RE.test(from) ? from : undefined,
+    to: DAY_RE.test(to) ? to : undefined,
+    kind: kind && kind in FORM_KINDS ? kind : undefined,
+  };
+}
+
+/** Submissions matching a filter, newest first (from the kept log of the last MAX_SUBMISSIONS). */
+export async function findSubmissions(f: SubmissionFilter, limit = MAX_SUBMISSIONS): Promise<Submission[]> {
+  const s = store('content');
+  // Keys start with the save time in ms, so most of the log is skipped without reading it.
+  // A day either side covers the Pacific/UTC difference; exact dates are checked below.
+  const DAY = 86_400_000;
+  const lo = f.from ? Date.parse(f.from + 'T00:00:00Z') - DAY : -Infinity;
+  const hi = f.to ? Date.parse(f.to + 'T00:00:00Z') + 2 * DAY : Infinity;
+  const keys = (await s.list('submission:')).sort().reverse().filter((k) => {
+    const ms = Number(k.slice('submission:'.length).split('-')[0]);
+    return !Number.isFinite(ms) || (ms >= lo && ms <= hi);
+  });
+  const out: Submission[] = [];
+  for (let i = 0; i < keys.length && out.length < limit; i += 50) {
+    const batch = (await Promise.all(keys.slice(i, i + 50).map((k) => s.getJSON<Submission>(k)))).filter(Boolean) as Submission[];
+    for (const sub of batch) {
+      const day = pacificDate(sub.at);
+      if (f.from && day < f.from) continue;
+      if (f.to && day > f.to) continue;
+      if (f.kind && sub.kind !== f.kind) continue;
+      out.push(sub);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
 /** Fingerprint of a region's built content (scripts and spacing ignored). */
 export async function contentHash(html: string): Promise<string> {
   const norm = html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/\s+/g, ' ').trim();
@@ -557,4 +710,98 @@ export async function acknowledgeRegion(path: string, id: string, baseHash: stri
   await s.setJSON(regionKey(path, id), { ...rec, baseHash });
   await purgePages();
   return true;
+}
+
+// ---------- header scripts (Admin > Header scripts) ----------
+
+/** Code an admin adds to the site's pages, such as Google Analytics or a verification tag.
+ *  It goes into the pages exactly as typed (not cleaned), so only admins can change it. */
+export interface HeadScript {
+  id: string;
+  name: string;
+  enabled: boolean;
+  /** 'head' = inside <head>; 'body' = just before </body> (for the <noscript> part some tools ask for). */
+  placement: 'head' | 'body';
+  /** Empty = every page. Otherwise page addresses, such as /donate; /news/* covers every page under /news. */
+  pages: string[];
+  code: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+const HEAD_SCRIPTS_KEY = 'settings:head-scripts';
+export const MAX_HEAD_SCRIPT_CHARS = 20_000;
+export const MAX_HEAD_SCRIPTS = 30;
+
+export async function listHeadScripts(): Promise<HeadScript[]> {
+  const saved = await store('content').getJSON<{ scripts?: HeadScript[] }>(HEAD_SCRIPTS_KEY);
+  return Array.isArray(saved?.scripts) ? saved!.scripts : [];
+}
+
+/** Splits the page list typed in the admin (one per line, or commas) into clean paths. */
+export function parsePageList(s: unknown): { valid: string[]; invalid: string[] } {
+  const parts = (Array.isArray(s) ? s : String(s || '').split(/[\n,]+/)).map((p) => String(p).trim()).filter(Boolean);
+  const valid: string[] = [];
+  const invalid: string[] = [];
+  for (const raw of parts) {
+    let p = raw;
+    try {
+      if (/^https?:\/\//i.test(p)) p = new URL(p).pathname;
+    } catch {
+      /* not a URL */
+    }
+    if (!p.startsWith('/')) p = '/' + p;
+    const star = p.endsWith('/*');
+    const base = pagePath(star ? p.slice(0, -2) || '/' : p);
+    if (/[\s"'<>*?#]/.test(base)) invalid.push(raw);
+    else valid.push(star ? (base === '/' ? '/*' : base + '/*') : base);
+  }
+  return { valid: [...new Set(valid)], invalid };
+}
+
+export function pageMatches(pages: string[], pathname: string): boolean {
+  if (!pages.length) return true;
+  const p = pagePath(pathname);
+  return pages.some((pat) => {
+    if (pat.endsWith('/*')) {
+      const base = pat.slice(0, -2);
+      return base === '' || p === base || p.startsWith(base + '/');
+    }
+    return p === pat;
+  });
+}
+
+/** The enabled scripts for one page, split by where they go. Never throws: pages still load if storage is down. */
+export async function headScriptsFor(pathname: string): Promise<{ head: string; body: string }> {
+  try {
+    const list = (await listHeadScripts()).filter((s) => s.enabled && s.code.trim() && pageMatches(s.pages || [], pathname));
+    const join = (where: 'head' | 'body') =>
+      list.filter((s) => (s.placement || 'head') === where).map((s) => s.code).join('\n');
+    return { head: join('head'), body: join('body') };
+  } catch {
+    return { head: '', body: '' };
+  }
+}
+
+export async function saveHeadScripts(input: Partial<HeadScript>[], by: string): Promise<HeadScript[]> {
+  if (!Array.isArray(input)) throw new Error('Nothing to save.');
+  if (input.length > MAX_HEAD_SCRIPTS) throw new Error(`You can have at most ${MAX_HEAD_SCRIPTS} scripts.`);
+  const before = await listHeadScripts();
+  const now = new Date().toISOString();
+  const out: HeadScript[] = input.map((s, i) => {
+    const name = String(s.name || '').trim().slice(0, 100) || `Script ${i + 1}`;
+    const code = String(s.code || '').trim();
+    if (code.length > MAX_HEAD_SCRIPT_CHARS) throw new Error(`"${name}" is too long (over ${MAX_HEAD_SCRIPT_CHARS.toLocaleString('en-US')} characters).`);
+    const pages = parsePageList(s.pages);
+    if (pages.invalid.length) throw new Error(`"${name}": these don't look like page addresses: ${pages.invalid.slice(0, 5).join(', ')}`);
+    const id = /^[a-z0-9-]{1,40}$/.test(String(s.id || '')) ? String(s.id) : crypto.randomUUID().slice(0, 8);
+    const rec: HeadScript = { id, name, enabled: s.enabled !== false, placement: s.placement === 'body' ? 'body' : 'head', pages: pages.valid, code };
+    const old = before.find((b) => b.id === id);
+    const same = old && old.name === rec.name && old.enabled === rec.enabled && old.placement === rec.placement && old.code === rec.code && old.pages.join('\n') === rec.pages.join('\n');
+    return { ...rec, updatedAt: same ? old!.updatedAt : now, updatedBy: same ? old!.updatedBy : by };
+  });
+  await store('content').setJSON(HEAD_SCRIPTS_KEY, { scripts: out, updatedAt: now, updatedBy: by });
+  // Every page carries these, so refresh the cached copies.
+  await purgePages();
+  return out;
 }

@@ -21,6 +21,7 @@ The admin lets approved people change the website without touching code.
 | Undo saved changes | **History** in the editing bar (last 15 versions), or **Reset to original** |
 | News posts | Admin panel → **News** → **New post** (title, date, summary, main image, story) |
 | Upload or remove images | Admin panel → **Images** |
+| Describe a picture for search engines (alt text, title) | Admin panel → **Images**, or click the picture while editing and choose **Description** |
 | Change your password, add/remove editors | Admin panel → **Users & password** |
 
 Edits go live as soon as you click **Save**. There is no rebuild.
@@ -42,7 +43,9 @@ Once a page has been edited in the admin, the saved version is shown instead of 
 - The header banner and footer are shared regions with path `/_site` (ids `header`, `footer`), shown on every page.
 - Stale warning: each save stores `baseHash`, a hash of the region's built HTML. If the current build's hash differs, admins see the warning. Older saves without a hash are flagged as "maybe" when saved before the build time (`__NKU_BUILD_TIME__`). The `ack` action on `/api/admin/region` marks a region as up to date.
 - Pages with live lists use `editable="regions"` and wrap only their static parts (see `src/pages/materials.astro`, whose News tab lists the posts).
+- Header scripts (Admin > Header scripts): `settings:head-scripts` in `nku-content`. `BaseLayout` adds the enabled ones for the current page, unchanged (not sanitized; admins only), right after `<head>` (where Google asks for its tags) or before `</body>`. Admin panel pages never get them. Saving purges the page cache.
 - News posts: `news:<id>` in `nku-content`. Images: `nku-media`, served from `/uploads/...`.
+- Image search info (Admin > Images, the editor's picture **Description** button and the upload box): `settings:image-info` in `nku-content`, a map from image address (`/images/...`, `/uploads/...`, or a full address for other sites) to `{ alt, title }`. `src/middleware.ts` sets those `alt`/`title` attributes on every matching `<img>` in public HTML pages, so one entry covers every page that shows the picture, edited regions included. Saving purges the page cache. The Images page finds pictures by reading each page in `SITE_PAGES` (plus the News tab) in the browser.
 - Accounts: `nku-users`. Passwords are PBKDF2-SHA256 hashes (210,000 rounds). Logins are locked for 15 minutes after 8 failures. The login cookie is HttpOnly, SameSite=Lax, signed with `SESSION_SECRET`, and lasts 8 hours. Admin API calls must come from the same site.
 
 > Production runs on Cloudflare, where data is in the R2 bucket `nku-site-data` instead of Netlify Blobs. See `docs/HOSTING.md`. Admin → Copy content moves the admin content between the two sites (`docs/GO-LIVE.md`).
@@ -97,8 +100,11 @@ Use **Send a test email** on the Form emails page to check it.
 
 On **Forms & emails**:
 - **Send form submissions to the NKU Tracker** (on by default). Off means forms go only to the email lists, with nothing sent to nku-tracker.com. The Home page's campaign figures still come from the Tracker.
-- **Recent submissions** keeps the last 1,000 form submissions sent through the website (whether or not email worked), so nothing is lost while email is being set up.
-- **Zeffy (online giving)**: the public links of the Zeffy donation forms (card and bank transfer). When set, the "Give online" form sends donors there, whether or not the Tracker is on. With the Tracker off and no links set, donors are told online giving isn't available yet. No Zeffy login is needed for this.
+- **Recent submissions** keeps the last 1,000 form submissions sent through the website (whether or not email worked), so nothing is lost while email is being set up. The page shows the newest 10; `?from=YYYY-MM-DD&to=YYYY-MM-DD&kind=KIND` (Pacific dates, `findSubmissions` in `src/lib/content.ts`) lists every match. `/api/admin/submissions.csv` with the same parameters exports them as CSV (login required; cells starting with = + - @ are prefixed with ' so spreadsheets don't run them).
+- **Zeffy (online giving)**: the public links of the Zeffy donation forms (card and bank transfer). When set, the "Give online" form sends donors there, whether or not the Tracker is on. With no links saved, `DEFAULT_ZEFFY_URL` in `src/lib/content.ts` (NKU's Zeffy form) is used. A `zeffy.com/embed/...` link opens in a popup over the Donate page (`goToZeffy` in `public/js/nku-site.js`); any other link is a normal page change. No Zeffy login is needed for this.
 - **Use Zeffy for "Donate Now"** (checkbox, on by default): when off, the Donate page's Donate Now popup hides the Zeffy buttons and every mention of Zeffy and shows a **Send** button instead. The Pledge popup's "Card or bank transfer (EFT) through Zeffy" option becomes "Cash or bank transfer, monthly or quarterly". The form is sent the usual way (Tracker and/or email, as kind `zeffy` with `via: contact`) and the donor is told NKU will contact them about payment. Stored as `zeffyEnabled` in the same `settings:form-emails` record, so it works on Netlify and Cloudflare and is copied by Copy content.
+
+- **When a donor clicks "Donate Now"** (`zeffyFlow`: `form` default, or `direct`): `direct` adds `data-zeffy-flow="direct"` to `<html>`, and `nku-site.js` then opens the Zeffy link straight from the Donate Now button, skipping NKU's form.
+- Netlify deploy previews are built with `__NKU_PREVIEW__` true (`CONTEXT=deploy-preview`): Zeffy is forced on there and saving doesn't change the stored switch, since previews share storage with the live test site.
 
 The switch and links are written into each page (`data-send-tracker`, `data-zeffy-card`, `data-zeffy-eft`, and `data-zeffy="off"` when Zeffy is switched off, on `<html>`), and saving them refreshes the cached pages.

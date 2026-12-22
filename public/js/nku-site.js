@@ -236,9 +236,10 @@
           var mine = via === "eft" ? (eft || card) : (card || eft);
           if (mine) redirect = mine;
         }
+        var prefill = kind === "zeffy" ? zeffyPrefill(collect(form, submitter)) : null;
         form.reset();
         showSent(form, thanks);
-        if (redirect) setTimeout(function () { location.href = redirect; }, 900);
+        if (redirect) setTimeout(function () { goToZeffy(redirect, form, prefill); }, 900);
       })
       .catch(function (e) {
         var msg = e && e.name === "AbortError" ? "Sorry, that is taking too long. Please try again in a moment, or email nku@rotaryknk.org."
@@ -251,6 +252,99 @@
         Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
       });
   });
+
+  // ------------------------------------------- growing one-line textareas ---
+  // <textarea data-autogrow rows="1"> starts one line high and grows with the text.
+  function autogrow(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + (t.offsetHeight - t.clientHeight)) + "px"; }
+  document.addEventListener("input", function (ev) { if (ev.target && ev.target.matches && ev.target.matches("textarea[data-autogrow]")) autogrow(ev.target); });
+  // Shrink back after a form is sent or reset.
+  document.addEventListener("reset", function (ev) {
+    var f = ev.target; if (!f || !f.querySelectorAll) return;
+    setTimeout(function () { f.querySelectorAll("textarea[data-autogrow]").forEach(function (t) { t.style.height = ""; }); }, 0);
+  }, true);
+
+  // ------------------------------------------------------- Zeffy popup ---
+  // A Zeffy "embed" link (zeffy.com/embed/...) opens over the Donate page, the way
+  // Zeffy's own popup button does, so donors stay on the site. Any other link
+  // (an ordinary Zeffy page, or one from the Tracker) opens as its own page.
+  var ZEFFY_MSG_ID = "zeffy-iframe";
+  function isZeffyEmbed(url) {
+    try { var u = new URL(url, location.href); return /(^|\.)zeffy\.com$/.test(u.hostname) && /^\/embed\//.test(u.pathname); }
+    catch (e) { return false; }
+  }
+  // Zeffy's form fills in amount, first name, last name and email from its link,
+  // so the donor doesn't type them twice. (How often isn't supported by Zeffy.)
+  function zeffyPrefill(d) {
+    var out = {};
+    var amt = String(d.amount || "").replace(/[$,\s]/g, "");
+    if (/^\d+(\.\d{1,2})?$/.test(amt) && Number(amt) > 0) out.amount = amt;
+    var parts = String(d.name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length) { out.firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0]; if (parts.length > 1) out.lastName = parts[parts.length - 1]; }
+    if (d.email) out.email = String(d.email).trim();
+    return out;
+  }
+  function goToZeffy(url, form, prefill) {
+    if (prefill && /(^|\.)zeffy\.com$/i.test((function () { try { return new URL(url, location.href).hostname; } catch (e) { return ""; } })())) {
+      var withData = new URL(url, location.href);
+      Object.keys(prefill).forEach(function (k) { withData.searchParams.set(k, prefill[k]); });
+      url = withData.toString();
+    }
+    if (!isZeffyEmbed(url) || typeof HTMLDialogElement !== "function") { location.href = url; return; }
+    var from = form && form.closest("dialog");
+    if (from && from.open) from.close();
+    var d = document.getElementById("zeffy-pay");
+    if (!d) {
+      d = document.createElement("dialog");
+      d.id = "zeffy-pay";
+      d.className = "zeffy-pay";
+      d.setAttribute("aria-label", "Donate through Zeffy");
+      // Our own Close bar above the form: Zeffy's X isn't always shown (it depends on the step and screen size).
+      // Escape and a click outside also close it.
+      var bar = document.createElement("div");
+      bar.className = "zeffy-pay-bar";
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "zeffy-pay-close"; x.setAttribute("aria-label", "Close the donation form");
+      x.innerHTML = '<span>Close</span> <span aria-hidden="true">✕</span>';
+      x.addEventListener("click", function () { d.close(); });
+      bar.appendChild(x);
+      var f = document.createElement("iframe");
+      f.title = "Donation form powered and secured by Zeffy";
+      f.setAttribute("allow", "payment");
+      f.addEventListener("load", function () { try { f.contentWindow.postMessage({ id: ZEFFY_MSG_ID, open: true }, "*"); } catch (e) {} });
+      d.appendChild(bar); d.appendChild(f);
+      d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+      d.addEventListener("close", function () { document.body.classList.remove("modal-open"); });
+      document.body.appendChild(d);
+      // Zeffy's form asks to be closed (its own X, or when the donor is done).
+      window.addEventListener("message", function (ev) {
+        if (ev.origin && !/(^|\.)zeffy\.com$/.test(new URL(ev.origin).hostname)) return;
+        if (ev.data && ev.data.id === ZEFFY_MSG_ID && ev.data.close && d.open) d.close();
+      });
+    }
+    var frame = d.querySelector("iframe");
+    var src = new URL(url, location.href); src.searchParams.set("cachebust", Date.now());
+    frame.src = src.toString();
+    d.showModal();
+    document.body.classList.add("modal-open");
+  }
+
+  // Admin > Forms & emails "Zeffy form only": Donate Now opens the Zeffy form
+  // straight away instead of NKU's details form.
+  if (!ZEFFY_OFF && document.documentElement.getAttribute("data-zeffy-flow") === "direct") {
+    var directUrl = document.documentElement.getAttribute("data-zeffy-card") || document.documentElement.getAttribute("data-zeffy-eft");
+    if (directUrl) {
+      document.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest && ev.target.closest('[data-open="zeffy"]');
+        if (!b) return;
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        goToZeffy(directUrl);
+      }, true);
+      if (/^#(zeffy|one-time)$/.test(location.hash)) {
+        var openNow = function () { document.querySelectorAll("dialog.modal[open]").forEach(function (x) { x.close(); }); goToZeffy(directUrl); };
+        if (document.readyState === "complete") openNow(); else window.addEventListener("load", openNow);
+      }
+    }
+  }
 
   // ------------------------------------------------------ menu drop-downs ---
   // About ▾ and Partners ▾ open on a tap or click (phones can't hover), close on a
