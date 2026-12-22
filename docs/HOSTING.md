@@ -4,7 +4,7 @@ Until go-live the same code also runs on Netlify, the old test site. After go-li
 
 | | Netlify (old test site) | Cloudflare (stage and production) |
 |---|---|---|
-| Repo and branch | `gbutlerii2/northkitsapunitednew`, branch `main` | `nku-rotaryknk/nku-web`: `stage` → stage, `live` → production (`main` = old site until go-live) |
+| Repo and branch | `nku-rotaryknk/northkitsapunitednew` (was `gbutlerii2/…`), branch `main` | same repo: `main` → stage, `live` → production |
 | Host | Netlify, project `northkitsapunitednew` | Cloudflare **Workers** (not Pages), Worker `nku-web` |
 | Admin data | Netlify Blobs (`nku-content`, `nku-media`, `nku-users`) | R2 bucket bound as `NKU_DATA` (one folder per store): `nku-site-data` (production), `nku-site-data-stage` (stage) |
 | Email | nodemailer | built-in SMTP client over Cloudflare sockets (`src/lib/platform/cloudflare.ts`) |
@@ -25,23 +25,23 @@ The import `nku:platform` is pointed at `src/lib/platform/netlify.ts` or `src/li
 - **Passwords:** Cloudflare allows at most 100,000 PBKDF2 rounds, so `npm run hash-password` and the admin now use 100,000. Accounts saved earlier with 210,000 rounds still log in on Netlify and are re-saved at 100,000 on that login. A hash made with the old script won't work on Cloudflare: make a new one.
 - Netlify-only headers (`Netlify-CDN-Cache-Control`, `Netlify-Vary`, `Netlify-Cache-Tag`) are ignored on Cloudflare. Security headers are added in `src/middleware.ts` so pages get them on both hosts.
 
-## Publishing: stage (`stage` branch) then production (`live`)
+## Publishing: stage (`main`) then production (`live`)
 
-Everything runs on one Cloudflare Worker, `nku-web`, built from NKU's repo `nku-rotaryknk/nku-web` (this code moves there at go-live, step 0 of `docs/GO-LIVE.md`):
+Everything runs on one Cloudflare Worker, `nku-web`, built from this repo, `nku-rotaryknk/northkitsapunitednew` (moved from `gbutlerii2` at go-live, step 0 of `docs/GO-LIVE.md`):
 
-- **Stage:** every merge to **`stage`** updates the stage site, a Cloudflare *Preview* of the Worker at `stage-nku-web.<account>.workers.dev`. Pull-request branches get their own Preview addresses too. Previews use the R2 bucket `nku-site-data-stage` (the `previews` block in `wrangler.jsonc`), so testing never touches the live site's content. Preview secrets are set separately (Worker → Settings → Previews).
-- **Production:** Cloudflare's production branch is **`live`**. Nothing reaches the public site until `stage` is merged into `live` (a PR from `stage` to `live`, merged by Gerry).
+- **Stage:** every merge to **`main`** updates the stage site, a Cloudflare *Preview* of the Worker at `main-nku-web.<account>.workers.dev`. Pull-request branches get their own Preview addresses too. Previews use the R2 bucket `nku-site-data-stage` (the `previews` block in `wrangler.jsonc`), so testing never touches the live site's content. Preview secrets are set separately (Worker → Settings → Previews).
+- **Production:** Cloudflare's production branch is **`live`**. Nothing reaches the public site until `main` is merged into `live` (a PR from `main` to `live`, merged by Gerry).
 
 Never commit straight to `live`. Netlify was the test site until go-live and is retired afterwards (see `docs/GO-LIVE.md`, step 7). `wrangler.jsonc` sets `global_fetch_strictly_public` so Copy content can read one address of this Worker from another (stage → production).
 
-The old site's Cloudflare Pages project builds from the same repo's `main`, so `main` keeps the old site until that project is deleted; turn its preview builds off (GO-LIVE step 0). The old site's code is kept under the tag `pre-new-site`.
+The old site's Cloudflare Pages project builds from a different repo, `nku-rotaryknk/nku-web` (a fork of the previous developer's repo). Nothing here changes it; it is deleted after the domain moves.
 
 ## Setting up production on Cloudflare (at go-live)
 
 The full step-by-step list, including copying the content and moving the domain, is in `docs/GO-LIVE.md`. Summary, all in nku@rotaryknk.org's Cloudflare account:
 
 1. **R2:** turn on R2, then create the buckets `nku-site-data` (production) and `nku-site-data-stage` (stage).
-2. **Worker from GitHub:** Workers & Pages → Create → Import a repository → `nku-rotaryknk/nku-web` (Cloudflare's GitHub app is already on that organization for the old Pages project).
+2. **Worker from GitHub:** Workers & Pages → Create → Import a repository → `nku-rotaryknk/northkitsapunitednew` (Cloudflare's GitHub app is already on that organization for the old Pages project; an owner may need to give it access to this repo).
    - Worker name: `nku-web` (must match `wrangler.jsonc`)
    - Production branch: `live`
    - Build command: `npm run build`
